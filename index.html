@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Quitar esta línea cuando la página tenga los datos reales (marca, WhatsApp, precios, fotos) -->
+<meta name="robots" content="noindex, nofollow">
+<title>Estancia Norte — Apartamentos amoblados en el norte de Barranquilla</title>
+<meta name="description" content="Seis apartamentos amoblados en el norte de Barranquilla. Mira qué está libre, reserva directo y te confirmamos por WhatsApp.">
+<meta property="og:title" content="Estancia Norte — Apartamentos en el norte de Barranquilla">
+<meta property="og:description" content="Reserva directo y paga menos que en las plataformas. Te confirmamos por WhatsApp.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B3D3A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --noche: #0B3D3A;
+  --noche-2: #11504C;
+  --tinta: #1C2733;
+  --gris: #586374;
+  --linea: #DCE2EA;
+  --fondo: #FFFFFF;
+  --fondo-2: #EEF4F3;
+  --mar: #0F6B63;
+  --mar-osc: #0B524C;
+  --libre: #6EE7C8;
+  --libre-suave: #E3F7F1;
+  --coral: #D63B2F;
+  --coral-osc: #B93226;
+  --wa: #0E7A41;
+  --wa-osc: #0A6034;
+  --error: #B3261E;
+  --ok: #0E7A41;
+  --radio: 10px;
+  --ancho: 1160px;
+  --lado: max(20px, env(safe-area-inset-left, 0px));
+  --lado-d: max(20px, env(safe-area-inset-right, 0px));
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--fondo); color: var(--tinta);
+  font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px; line-height: 1.55; font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--mar); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.envoltura { max-width: var(--ancho); margin: 0 auto; padding-left: var(--lado); padding-right: var(--lado-d); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Encabezado ---------- */
+.barra { background: var(--noche); color: #fff; position: sticky; top: 0; z-index: 20; }
+.barra .envoltura { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+.marca { color: #fff; text-decoration: none; display: flex; flex-direction: column; line-height: 1.05; }
+.marca b { font-size: 21px; font-weight: 800; font-stretch: 78%; letter-spacing: 0.01em; }
+.marca span { font-size: 12.5px; color: rgba(255,255,255,0.7); }
+.menu { display: flex; gap: 22px; margin-left: auto; }
+.menu a { color: rgba(255,255,255,0.85); text-decoration: none; font-size: 15px; }
+.menu a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; padding: 12px 18px; font-weight: 650; font-size: 16px; cursor: pointer; text-decoration: none; line-height: 1.2; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-wa { background: var(--wa); color: #fff; }
+.btn-wa:hover { background: var(--wa-osc); }
+.btn-sol { background: var(--coral); color: #fff; }
+.btn-sol:hover { background: var(--coral-osc); }
+.btn-mar { background: var(--mar); color: #fff; }
+.btn-mar:hover { background: var(--mar-osc); }
+.btn-linea { background: transparent; color: var(--mar); border: 1.5px solid var(--mar); }
+.btn-linea:hover { background: #E6F2F0; }
+.barra .btn-wa { padding: 9px 14px; font-size: 15px; }
+.ico { width: 18px; height: 18px; flex: none; }
+@media (max-width: 860px) { .menu { display: none; } .barra .btn-wa { margin-left: auto; } }
+
+/* ---------- Portada: tablero de esta noche ---------- */
+.portada { background: var(--noche); color: #fff; padding-block: 56px 72px; }
+.portada .envoltura { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "texto tablero" "buscador tablero"; column-gap: 56px; row-gap: 30px; align-items: start; }
+.portada-texto { grid-area: texto; }
+.portada .buscador { grid-area: buscador; }
+.portada .tablero { grid-area: tablero; }
+.portada h1 { font-size: clamp(2.5rem, 5.6vw, 4.4rem); line-height: 0.98; font-weight: 800; font-stretch: 68%; margin: 0 0 22px; letter-spacing: -0.005em; text-wrap: balance; }
+.portada .bajada { font-size: 19px; color: rgba(255,255,255,0.82); max-width: 34em; margin: 0; }
+.buscador { background: var(--noche-2); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr 0.7fr auto; gap: 12px; align-items: end; }
+.buscador label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: rgba(255,255,255,0.75); min-width: 0; }
+.buscador input { background: #fff; color: var(--tinta); border: 0; border-radius: 7px; padding: 10px 10px; min-width: 0; width: 100%; font-size: 16px; }
+.buscador .btn { height: 44px; }
+.buscador .aviso { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--libre); min-height: 0; }
+@media (max-width: 640px) { .buscador { grid-template-columns: 1fr 1fr; } .buscador .btn { padding-inline: 10px; white-space: nowrap; } }
+
+.tablero { border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; overflow: hidden; background: #082E2C; }
+.tablero header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.tablero header h2 { margin: 0; font-size: 22px; font-weight: 750; font-stretch: 75%; }
+.tablero header p { margin: 0; font-size: 14px; color: rgba(255,255,255,0.65); text-align: right; }
+.filas { list-style: none; margin: 0; padding: 0; }
+.fila { width: 100%; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 13px 20px; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,0.09); color: #fff; text-align: left; cursor: pointer; }
+.fila:hover { background: rgba(255,255,255,0.05); }
+.filas li:last-child .fila { border-bottom: 0; }
+.fila .apto { font-size: 30px; font-weight: 800; font-stretch: 70%; line-height: 1; color: #fff; }
+.fila .que { font-size: 15.5px; line-height: 1.3; min-width: 0; }
+.fila .que small { display: block; color: rgba(255,255,255,0.6); font-size: 14px; }
+.fila .estado { text-align: right; font-weight: 700; font-stretch: 85%; font-size: 15px; white-space: nowrap; }
+.fila .estado small { display: block; font-weight: 500; color: rgba(255,255,255,0.65); font-size: 13.5px; }
+.estado.libre { color: var(--libre); }
+.estado.libre::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--libre); margin-right: 7px; vertical-align: 2px; }
+.estado.ocupado { color: rgba(255,255,255,0.5); }
+.estado.consultar { color: rgba(255,255,255,0.8); }
+.tablero footer { padding: 12px 20px; font-size: 13.5px; color: rgba(255,255,255,0.6); border-top: 1px solid rgba(255,255,255,0.12); }
+@media (max-width: 960px) { .portada .envoltura { grid-template-columns: minmax(0, 1fr); grid-template-areas: "texto" "tablero" "buscador"; row-gap: 28px; } }
+@media (max-width: 560px) {
+  .portada { padding-block: 36px 48px; }
+  .portada .bajada { font-size: 17px; }
+  .fila { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; padding: 12px 16px; }
+  .fila .apto { font-size: 26px; }
+  .fila .que small { display: none; }
+  .tablero header { padding: 16px 16px 12px; }
+  .tablero footer { padding: 12px 16px; }
+  .marca span { display: none; }
+}
+
+/* ---------- Secciones ---------- */
+section { padding-block: 80px; }
+.titulo { max-width: 40em; margin-bottom: 36px; }
+h2.grande { font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.04; font-weight: 800; font-stretch: 74%; margin: 0 0 12px; color: var(--noche); text-wrap: balance; }
+.titulo p { margin: 0; color: var(--gris); font-size: 18px; }
+
+/* Apartamentos */
+.rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
+@media (max-width: 980px) { .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
+.tarjeta { display: flex; flex-direction: column; min-width: 0; }
+.foto { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radio); overflow: hidden; background: var(--fondo-2); }
+.foto img { width: 100%; height: 100%; object-fit: cover; }
+.foto-vacia { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 18px; background: linear-gradient(160deg, #E3EFEC 0%, #C9DEDA 100%); color: var(--noche); }
+.foto-vacia b { font-size: 76px; font-weight: 800; font-stretch: 62%; line-height: 0.9; }
+.foto-vacia span { font-size: 13.5px; color: var(--gris); }
+.sello { position: absolute; top: 12px; left: 12px; background: var(--noche); color: #fff; font-size: 13.5px; font-weight: 650; padding: 5px 10px; border-radius: 6px; }
+.sello.libre { background: var(--libre); color: var(--noche); }
+.sello.ocupado { background: rgba(11,61,58,0.85); }
+.tarjeta h3 { margin: 16px 0 2px; font-size: 22px; font-weight: 750; font-stretch: 82%; color: var(--noche); }
+.tarjeta .resumen { margin: 0 0 10px; color: var(--gris); font-size: 16px; }
+.amenidades { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+.amenidades li { font-size: 14px; background: var(--fondo-2); border-radius: 6px; padding: 3px 9px; color: var(--tinta); }
+.tarjeta .pie { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--linea); padding-top: 14px; }
+.precio { line-height: 1.15; }
+.precio b { font-size: 21px; font-weight: 750; color: var(--noche); }
+.precio small { display: block; color: var(--gris); font-size: 13.5px; }
+
+/* Cómo reservar */
+.pasos-sec { background: var(--fondo-2); }
+.pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; counter-reset: paso; }
+.pasos li { counter-increment: paso; border-top: 3px solid var(--noche); padding-top: 18px; }
+.pasos li::before { content: counter(paso); display: block; font-size: 44px; font-weight: 800; font-stretch: 62%; color: var(--mar); line-height: 1; margin-bottom: 8px; }
+.pasos h3 { margin: 0 0 6px; font-size: 20px; font-stretch: 85%; color: var(--noche); }
+.pasos p { margin: 0; color: var(--gris); }
+.medios { margin: 34px 0 0; color: var(--tinta); }
+@media (max-width: 760px) { .pasos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Empresas */
+.empresas { background: var(--noche); color: #fff; }
+.empresas h2.grande { color: #fff; }
+.empresas .titulo p { color: rgba(255,255,255,0.78); }
+.dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-bottom: 32px; }
+.dos > div { border-left: 3px solid var(--libre); padding-left: 20px; }
+.dos h3 { margin: 0 0 6px; font-size: 21px; font-stretch: 85%; }
+.dos p { margin: 0; color: rgba(255,255,255,0.8); }
+@media (max-width: 760px) { .dos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Preguntas */
+.preguntas { max-width: 780px; }
+.preguntas details { border-bottom: 1px solid var(--linea); }
+.preguntas summary { cursor: pointer; padding: 18px 36px 18px 0; font-weight: 650; font-size: 18px; color: var(--noche); list-style: none; position: relative; }
+.preguntas summary::-webkit-details-marker { display: none; }
+.preguntas summary::after { content: "+"; position: absolute; right: 4px; top: 14px; font-size: 26px; font-weight: 400; color: var(--mar); }
+.preguntas details[open] summary::after { content: "−"; }
+.preguntas details p { margin: 0 0 18px; color: var(--gris); max-width: 62ch; }
+
+/* Pie */
+.pie-sitio { background: #072A28; color: rgba(255,255,255,0.75); padding-block: 40px calc(40px + env(safe-area-inset-bottom, 0px)); font-size: 15px; }
+.pie-sitio .envoltura { display: flex; flex-wrap: wrap; gap: 20px 48px; justify-content: space-between; }
+.pie-sitio a { color: #fff; }
+.pie-sitio details { max-width: 520px; }
+.pie-sitio summary { cursor: pointer; color: #fff; }
+.pie-sitio details p { font-size: 14px; }
+
+/* Botón flotante de WhatsApp (celular) */
+.wa-flotante { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 30; border-radius: 50px; padding: 14px 18px; box-shadow: 0 6px 18px rgba(14,122,65,0.35); }
+@media (min-width: 861px) { .wa-flotante { display: none; } }
+
+/* ---------- Ventana del apartamento ---------- */
+dialog.ventana { width: min(1040px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: 14px; color: var(--tinta); overflow: hidden; }
+dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
+.ventana .caja { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
+.ventana .cab { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 22px; border-bottom: 1px solid var(--linea); }
+.ventana .cab h2 { margin: 0; font-size: 24px; font-weight: 800; font-stretch: 76%; color: var(--noche); }
+.ventana .cab p { margin: 0; color: var(--gris); font-size: 15px; }
+.cerrar { background: var(--fondo-2); border: 0; border-radius: 8px; width: 40px; height: 40px; font-size: 24px; line-height: 1; cursor: pointer; color: var(--noche); flex: none; }
+.ventana .cuerpo { overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+.ventana .col { padding: 22px; min-width: 0; }
+.ventana .col + .col { border-left: 1px solid var(--linea); background: #FAFBFD; }
+@media (max-width: 820px) { .ventana .cuerpo { grid-template-columns: minmax(0, 1fr); } .ventana .col + .col { border-left: 0; border-top: 1px solid var(--linea); } dialog.ventana { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } .ventana .caja { max-height: 100dvh; height: 100dvh; } }
+.galeria { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 18px; }
+.galeria .foto { aspect-ratio: auto; min-height: 110px; }
+.galeria .foto:first-child { grid-row: span 2; aspect-ratio: 4 / 3; }
+.galeria.una { grid-template-columns: 1fr; }
+.galeria.una .foto:first-child { grid-row: auto; }
+.galeria.vacia .foto:first-child { aspect-ratio: auto; height: 116px; min-height: 0; }
+.galeria.vacia .foto-vacia { flex-direction: row; align-items: flex-end; }
+.galeria.vacia .foto-vacia b { font-size: 52px; }
+.ventana h3 { font-size: 18px; margin: 18px 0 8px; color: var(--noche); font-stretch: 88%; }
+
+/* Calendario */
+.cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.cal-nav span { text-align: center; }
+.cal-nav button { background: var(--fondo-2); border: 0; border-radius: 8px; width: 38px; height: 38px; cursor: pointer; font-size: 18px; color: var(--noche); }
+.cal-nav button:disabled { opacity: 0.35; cursor: default; }
+.cal-nav span { font-size: 14px; color: var(--gris); }
+.meses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1000px) { .meses { grid-template-columns: minmax(0, 1fr); } .meses .mes + .mes { display: none; } }
+.mes h4 { margin: 0 0 6px; font-size: 15.5px; text-transform: none; color: var(--noche); text-align: center; }
+.dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.dias .dsem { font-size: 12.5px; color: var(--gris); text-align: center; padding-bottom: 4px; }
+.dia { aspect-ratio: 1 / 1; border: 0; background: #fff; border-radius: 6px; font-size: 14.5px; cursor: pointer; color: var(--tinta); position: relative; padding: 0; min-width: 0; }
+.dia:hover:not(:disabled) { background: #E6F2F0; }
+.dia:disabled { cursor: default; color: #A8B1BD; background: transparent; }
+.dia.ocupado { color: #9AA4B1; background: repeating-linear-gradient(135deg, #EEF1F5 0 4px, #F7F9FB 4px 8px); text-decoration: line-through; }
+.dia.ocupado.salida-ok { text-decoration: none; color: var(--tinta); cursor: pointer; }
+.dia.rango { background: #D3EEE9; border-radius: 0; }
+.dia.inicio, .dia.fin { background: var(--mar); color: #fff; font-weight: 700; text-decoration: none; }
+.dia.inicio { border-radius: 6px 0 0 6px; }
+.dia.fin { border-radius: 0 6px 6px 0; }
+.dia.inicio.solo { border-radius: 6px; }
+.dia.hoy::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--coral); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; color: var(--gris); margin-top: 10px; }
+.leyenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.resumen-sel { margin-top: 14px; padding: 14px; background: var(--libre-suave); border-radius: 10px; font-size: 15.5px; }
+.resumen-sel b { color: var(--noche); }
+.resumen-sel.vacio { background: var(--fondo-2); color: var(--gris); }
+.resumen-sel small { display: block; color: var(--gris); margin-top: 4px; font-size: 13.5px; }
+
+/* Formulario */
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.form .ancho { grid-column: 1 / -1; }
+.form label { display: flex; flex-direction: column; gap: 5px; font-size: 14.5px; font-weight: 600; color: var(--tinta); min-width: 0; }
+.form label span.opc { font-weight: 400; color: var(--gris); }
+.form input, .form select, .form textarea { border: 1.5px solid #C9D2DD; border-radius: 8px; padding: 10px 11px; background: #fff; font-weight: 400; font-size: 16px; min-width: 0; width: 100%; }
+.form textarea { min-height: 76px; resize: vertical; }
+.form input:focus, .form select:focus, .form textarea:focus { border-color: var(--mar); outline: none; box-shadow: 0 0 0 3px rgba(15,107,99,0.18); }
+.form .check { flex-direction: row; align-items: flex-start; gap: 9px; font-weight: 400; font-size: 14px; color: var(--gris); }
+.form .check input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.form .error { color: var(--error); font-size: 14.5px; margin: 0; }
+.form .btn { width: 100%; padding: 14px 18px; }
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 480px) { .form { grid-template-columns: minmax(0, 1fr); } }
+
+.listo { text-align: left; }
+.listo h3 { font-size: 26px; margin: 4px 0 8px; font-stretch: 78%; font-weight: 800; }
+.listo p { color: var(--gris); margin: 0 0 14px; }
+.listo .codigo { display: inline-block; background: var(--fondo-2); border-radius: 6px; padding: 2px 8px; font-weight: 700; color: var(--noche); }
+.listo .btn { width: 100%; margin-bottom: 10px; }
+.nota-demo { background: #FFF3C7; color: #5C4500; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="envoltura">
+    <a class="marca" href="#inicio"><b data-marca>Estancia Norte</b><span>Apartamentos en el norte de Barranquilla</span></a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#apartamentos">Apartamentos</a>
+      <a href="#reservar">Cómo reservar</a>
+      <a href="#empresas">Empresas y estancias largas</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="btn btn-wa" data-wa="general" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>WhatsApp</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="portada" aria-labelledby="titulo-portada">
+    <div class="envoltura">
+      <div class="portada-texto">
+        <h1 id="titulo-portada">Apartamentos en el norte de Barranquilla, reservando directo.</h1>
+        <p class="bajada">Seis apartamentos amoblados, desde apartaestudios hasta tres habitaciones. Reservas aquí, te confirmamos por WhatsApp y pagas <span data-desc>8</span>% menos que en las plataformas de reserva.</p>
+      </div>
+      <form class="buscador" id="buscador" novalidate>
+          <label>Llegada<input type="date" id="b-llegada" required></label>
+          <label>Salida<input type="date" id="b-salida" required></label>
+          <label>Huéspedes<input type="number" id="b-huespedes" min="1" max="12" value="2" inputmode="numeric"></label>
+          <button class="btn btn-sol" type="submit">Ver disponibles</button>
+          <p class="aviso" id="b-aviso" aria-live="polite" hidden></p>
+      </form>
+
+      <div class="tablero" aria-labelledby="titulo-tablero">
+        <header>
+          <h2 id="titulo-tablero">Esta noche</h2>
+          <p id="tablero-fecha"></p>
+        </header>
+        <ul class="filas" id="filas"></ul>
+        <footer id="tablero-pie">Toca un apartamento para reservar esta noche o elegir otras fechas.</footer>
+      </div>
+    </div>
+  </section>
+
+  <section id="apartamentos" aria-labelledby="titulo-aptos">
+    <div class="envoltura">
+      <div class="titulo">
+        <h2 class="grande" id="titulo-aptos">Los apartamentos</h2>
+        <p id="aptos-sub">Precios por noche reservando directo. El valor final te lo confirmamos por WhatsApp según las fechas.</p>
+      </div>
+      <div class="rejilla" id="rejilla"></div>
+    </div>
+  </section>
+
+  <section id="reservar" class="pasos-sec" aria-labelledby="titulo-pasos">
+    <div class="envoltura">
+      <div class="titulo">
+        <h2 class="grande" id="titulo-pasos">Cómo reservar</h2>
+        <p>Sin crear cuentas ni descargar aplicaciones.</p>
+      </div>
+      <ol class="pasos">
+        <li><h3>Eliges fechas y envías la solicitud</h3><p>Ves qué noches están libres en cada apartamento y nos dejas tu nombre y tu WhatsApp.</p></li>
+        <li><h3>Te confirmamos y pagas</h3><p>Revisamos que las fechas sigan libres, te escribimos por WhatsApp y te enviamos el link de pago.</p></li>
+        <li><h3>Llegas</h3><p>Te mandamos la dirección y las instrucciones de ingreso. Por ley registramos a cada huésped, así que tendremos a mano tu documento.</p></li>
+      </ol>
+      <p class="medios">Pagas con link de pago (tarjeta, PSE o Nequi) o por transferencia. La reserva queda en firme cuando recibimos el pago.</p>
+    </div>
+  </section>
+
+  <section id="empresas" class="empresas" aria-labelledby="titulo-empresas">
+    <div class="envoltura">
+      <div class="titulo">
+        <h2 class="grande" id="titulo-empresas">Para empresas y estancias largas</h2>
+        <p>Si vienes seguido a Barranquilla o necesitas quedarte semanas, te hacemos una tarifa aparte.</p>
+      </div>
+      <div class="dos">
+        <div>
+          <h3>Convenios para empresas</h3>
+          <p>Tarifa fija por noche para tu equipo y un solo contacto para reservar. Ideal para viajes de trabajo de una o dos noches, que se reservan de un día para otro.</p>
+        </div>
+        <div>
+          <h3>Un mes o más</h3>
+          <p>Tarifa mensual para trabajos temporales, traslados o tratamientos médicos. Te quedas en un apartamento completo, con cocina y espacio para un acompañante.</p>
+        </div>
+      </div>
+      <a class="btn btn-sol" data-wa="empresas" href="#" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+    </div>
+  </section>
+
+  <section id="preguntas" aria-labelledby="titulo-preguntas">
+    <div class="envoltura">
+      <div class="titulo"><h2 class="grande" id="titulo-preguntas">Preguntas</h2></div>
+      <div class="preguntas" id="lista-preguntas"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie-sitio">
+  <div class="envoltura">
+    <div>
+      <p><b style="color:#fff" data-marca>Estancia Norte</b><br>Apartamentos amoblados en el norte de Barranquilla.</p>
+      <p id="pie-rnt"></p>
+      <p id="pie-contacto"></p>
+    </div>
+    <details>
+      <summary>Tratamiento de datos personales</summary>
+      <p>Usamos tu nombre, teléfono y correo solo para responder tu solicitud, gestionar tu reserva y cumplir el registro de huéspedes que exige la ley. No los vendemos ni los compartimos con terceros con fines comerciales. Puedes pedir que los actualicemos o los borremos escribiéndonos por WhatsApp (Ley 1581 de 2012).</p>
+    </details>
+  </div>
+</footer>
+
+<a class="btn btn-wa wa-flotante" data-wa="general" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>WhatsApp</a>
+
+<dialog class="ventana" id="ventana" aria-labelledby="v-titulo">
+  <div class="caja">
+    <div class="cab">
+      <div><h2 id="v-titulo"></h2><p id="v-resumen"></p></div>
+      <button class="cerrar" type="button" id="v-cerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="cuerpo">
+      <div class="col">
+        <div class="galeria" id="v-galeria"></div>
+        <h3>Elige tus fechas</h3>
+        <div class="cal-nav">
+          <button type="button" id="cal-ant" aria-label="Mes anterior">‹</button>
+          <span id="cal-ayuda">Toca el día de llegada y luego el de salida.</span>
+          <button type="button" id="cal-sig" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="meses" id="meses"></div>
+        <div class="leyenda">
+          <span><i style="background:#fff;border:1px solid #C9D2DD"></i>Libre</span>
+          <span><i style="background:repeating-linear-gradient(135deg,#E2E6EC 0 3px,#F7F9FB 3px 6px)"></i>Ocupado</span>
+          <span><i style="background:var(--mar)"></i>Tus fechas</span>
+        </div>
+        <div class="resumen-sel vacio" id="v-sel" aria-live="polite">Aún no has elegido fechas.</div>
+        <div id="v-amenidades"></div>
+      </div>
+      <div class="col">
+        <div id="v-formulario">
+          <h3 style="margin-top:0">Tus datos</h3>
+          <p class="nota-demo" id="v-demo" hidden></p>
+          <form class="form" id="form" novalidate>
+            <label>Nombre completo<input name="nombre" autocomplete="name" required maxlength="80"></label>
+            <label>WhatsApp<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="300 123 4567"></label>
+            <label><span>Correo <span class="opc">(opcional)</span></span><input name="correo" type="email" autocomplete="email" maxlength="120"></label>
+            <label>Huéspedes<input name="huespedes" type="number" min="1" max="12" value="2" inputmode="numeric" required></label>
+            <label class="ancho">Motivo del viaje
+              <select name="motivo" required>
+                <option value="">Elige una opción</option>
+                <option>Trabajo</option>
+                <option>Turismo o visita familiar</option>
+                <option>Tratamiento médico</option>
+                <option>Carnaval o un evento</option>
+                <option>Otro</option>
+              </select>
+            </label>
+            <label class="ancho" id="campo-empresa" hidden><span>Empresa <span class="opc">(opcional)</span></span><input name="empresa" maxlength="80" autocomplete="organization"></label>
+            <label class="ancho"><span>Mensaje <span class="opc">(opcional)</span></span><textarea name="mensaje" maxlength="500" placeholder="Hora de llegada, parqueadero, cualquier cosa que debamos saber"></textarea></label>
+            <div class="trampa" aria-hidden="true"><label>Sitio web<input name="sitio" tabindex="-1" autocomplete="off"></label></div>
+            <label class="check ancho"><input type="checkbox" name="datos" required>Autorizo el uso de mis datos para responder esta solicitud y gestionar la reserva.</label>
+            <p class="error ancho" id="form-error" role="alert" hidden></p>
+            <div class="ancho"><button class="btn btn-mar" type="submit" id="form-enviar">Enviar solicitud</button></div>
+          </form>
+        </div>
+        <div class="listo" id="v-listo" hidden></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =====================================================================
+   CONFIGURACIÓN: todo lo que se cambia sin tocar el resto del código.
+   ===================================================================== */
+const CONFIG = {
+  marca: "Estancia Norte",
+  // Número de WhatsApp con indicativo, solo dígitos. Ej: "573001234567".
+  whatsapp: "",
+  // Número del Registro Nacional de Turismo. Se muestra en el pie de página.
+  rnt: "",
+  // Cuánto más barato es reservar directo frente a las plataformas (para los textos).
+  descuentoDirecto: 8,
+  // Horarios. Déjalos vacíos si aún no están definidos.
+  horaLlegada: "",
+  horaSalida: "",
+  // Archivo de disponibilidad que genera la tarea automática de GitHub.
+  disponibilidadUrl: "disponibilidad.json",
+  // Apartamentos. "precio" = precio por noche reservando directo (desde).
+  // "fotos" = rutas de imágenes, ej. ["fotos/6-1.jpg", "fotos/6-2.jpg"].
+  apartamentos: [
+    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones",          precio: 255000, huespedes: null,
+      amenidades: ["Aire acondicionado", "Parqueadero", "TV", "Agua caliente"], fotos: [] },
+    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones",          precio: 255000, huespedes: null,
+      amenidades: ["Aire acondicionado", "Parqueadero", "TV", "Agua caliente"], fotos: [] },
+    { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones",  precio: 230000, huespedes: null,
+      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero", "TV"], fotos: [] },
+    { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo", precio: 160000, huespedes: null,
+      amenidades: [], fotos: [] },
+    { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones y jacuzzi", precio: 295000, huespedes: null,
+      amenidades: ["Jacuzzi", "Aire acondicionado", "Wifi", "Parqueadero", "Totalmente equipado"], fotos: [] },
+    { id: "802", nombre: "Apartamento 802",  resumen: "Moderno y central",       precio: 295000, huespedes: null,
+      amenidades: [], fotos: [] }
+  ]
+};
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAHs9ARJMMKEP_GlPapHQzePInvXGV3jto",
+  authDomain: "controlairbnb.firebaseapp.com",
+  projectId: "controlairbnb",
+  storageBucket: "controlairbnb.firebasestorage.app",
+  messagingSenderId: "292231410579",
+  appId: "1:292231410579:web:8618bdbb438990354b6e66"
+};
+
+/* ===================================================================== */
+(function () {
+  "use strict";
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- Fechas (siempre en hora de Bogotá) ---------- */
+  const fmtISO = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit" });
+  const hoyISO = () => fmtISO.format(new Date());
+  const aUTC = iso => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  const deUTC = ms => new Date(ms).toISOString().slice(0, 10);
+  const sumar = (iso, n) => deUTC(aUTC(iso) + n * 864e5);
+  const dias = (a, b) => Math.round((aUTC(b) - aUTC(a)) / 864e5);
+  const fmtLargo = new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+  const fmtCorto = new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", day: "numeric", month: "short" });
+  const fmtMes = new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", month: "long", year: "numeric" });
+  const largo = iso => fmtLargo.format(new Date(aUTC(iso)));
+  const corto = iso => fmtCorto.format(new Date(aUTC(iso))).replace(".", "");
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const cop = n => "$" + Math.round(n).toLocaleString("es-CO");
+
+  const HOY = hoyISO();
+  const MANANA = sumar(HOY, 1);
+  const LIMITE = sumar(HOY, 365);
+
+  /* ---------- Origen de la visita (para saber qué publicidad funciona) ---------- */
+  const params = new URLSearchParams(location.search);
+  const FUENTE = (params.get("utm_source") || params.get("origen") || (document.referrer ? new URL(document.referrer).hostname : "directo")).slice(0, 60);
+
+  /* ---------- Firebase (si no carga, la página sigue funcionando por WhatsApp) ---------- */
+  let db = null;
+  try {
+    if (typeof firebase !== "undefined") {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    }
+  } catch (e) { db = null; }
+
+  /* ---------- Disponibilidad ---------- */
+  let DISP = null;          // { "4": [["2026-12-10","2026-12-12"], ...], ... } noches ocupadas [inicio, fin)
+  let DISP_DEMO = false;
+  const ocupada = (apto, noche) => {
+    const r = DISP && DISP[apto];
+    if (!r) return false;
+    return r.some(x => x[0] <= noche && noche < x[1]);
+  };
+  const conDatos = apto => !!(DISP && DISP[apto]);
+  const libreEntre = (apto, ll, sa) => {
+    for (let d = ll; d < sa; d = sumar(d, 1)) if (ocupada(apto, d)) return false;
+    return true;
+  };
+  // Primera noche ocupada desde "ll": la salida no puede pasar de ese día.
+  const topeSalida = (apto, ll) => {
+    for (let d = ll; d <= LIMITE; d = sumar(d, 1)) if (ocupada(apto, d)) return d;
+    return LIMITE;
+  };
+
+  /* ---------- WhatsApp ---------- */
+  const waLink = texto => CONFIG.whatsapp ? "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(texto) : "";
+  const textos = {
+    general: () => `Hola, quiero información sobre los apartamentos de ${CONFIG.marca}.`,
+    empresas: () => `Hola, quiero cotizar una tarifa para empresa o una estancia larga en ${CONFIG.marca}.`
+  };
+  function prepararBotonesWA() {
+    $$("[data-wa]").forEach(a => {
+      const link = waLink((textos[a.dataset.wa] || textos.general)());
+      if (link) { a.href = link; a.removeAttribute("aria-disabled"); }
+      else { a.href = "#"; a.setAttribute("aria-disabled", "true"); a.addEventListener("click", e => { e.preventDefault(); alertaSinNumero(); }); }
+    });
+  }
+  function alertaSinNumero() {
+    const p = $("#b-aviso");
+    p.textContent = "Falta configurar el número de WhatsApp de la página.";
+    p.hidden = false;
+  }
+
+  /* ---------- Textos de marca y pie ---------- */
+  function textosGenerales() {
+    $$("[data-marca]").forEach(el => el.textContent = CONFIG.marca);
+    $$("[data-desc]").forEach(el => el.textContent = CONFIG.descuentoDirecto);
+    document.title = `${CONFIG.marca} — Apartamentos amoblados en el norte de Barranquilla`;
+    $("#pie-rnt").textContent = CONFIG.rnt ? `Registro Nacional de Turismo: ${CONFIG.rnt}` : "Registro Nacional de Turismo: pendiente";
+    $("#pie-contacto").innerHTML = CONFIG.whatsapp
+      ? `WhatsApp: <a href="${esc(waLink(textos.general()))}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp.replace(/\D/g, "").replace(/^(\d{2})(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4"))}</a>`
+      : "WhatsApp: pendiente";
+    $("#tablero-fecha").textContent = cap(largo(HOY));
+  }
+
+  /* ---------- Preguntas ---------- */
+  function preguntas() {
+    const p = CONFIG.descuentoDirecto;
+    const horario = (CONFIG.horaLlegada && CONFIG.horaSalida)
+      ? `La llegada es desde las ${CONFIG.horaLlegada} y la salida hasta las ${CONFIG.horaSalida}. Si necesitas llegar antes o salir más tarde, pregúntanos y lo revisamos según la ocupación.`
+      : "Te los confirmamos con la reserva. Si necesitas llegar antes o salir más tarde, pregúntanos y lo revisamos según la ocupación.";
+    const lista = [
+      ["¿La reserva queda confirmada al enviar la solicitud?", "No. Primero revisamos que las fechas sigan libres y te escribimos por WhatsApp. La reserva queda en firme cuando recibimos el pago."],
+      ["¿Por qué es más barato que en las plataformas?", `Porque reservando aquí no hay comisión de intermediación. Esa diferencia te la damos a ti: pagas ${p}% menos.`],
+      ["¿Cómo pago?", "Con el link de pago que te enviamos por WhatsApp (tarjeta de crédito o débito, PSE o Nequi) o por transferencia bancaria."],
+      ["¿A qué hora puedo llegar y salir?", horario],
+      ["¿Dónde quedan exactamente?", "En el norte de Barranquilla. Te enviamos la dirección exacta y las indicaciones cuando la reserva queda confirmada."],
+      ["¿Por qué me piden el documento?", "La ley colombiana obliga a registrar a cada huésped de una vivienda turística en la Tarjeta de Registro de Alojamiento del Ministerio de Comercio, Industria y Turismo."],
+      ["¿Tienen tarifas para empresas o por mes?", "Sí. Escríbenos por WhatsApp con las fechas y el número de personas y te enviamos una cotización."]
+    ];
+    $("#lista-preguntas").innerHTML = lista.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+  }
+
+  /* ---------- Tablero de esta noche ---------- */
+  function estadoNoche(apto, noche) {
+    if (!conDatos(apto)) return "consultar";
+    return ocupada(apto, noche) ? "ocupado" : "libre";
+  }
+  function tablero() {
+    const filas = CONFIG.apartamentos.map(a => {
+      const est = estadoNoche(a.id, HOY);
+      let txt = est === "libre" ? "Libre" : est === "ocupado" ? "Ocupado" : "Consultar";
+      let sub = est === "libre" ? cop(a.precio) : est === "ocupado" ? siguienteLibre(a.id) : "por WhatsApp";
+      return `<li><button class="fila" type="button" data-abrir="${esc(a.id)}" ${est === "libre" ? `data-ll="${HOY}" data-sa="${MANANA}"` : ""} aria-label="${esc(a.nombre)}: ${txt} esta noche">
+        <span class="apto">${esc(a.id)}</span>
+        <span class="que">${esc(a.resumen)}<small>${esc(a.amenidades.slice(0, 2).join(", ") || a.nombre)}</small></span>
+        <span class="estado ${est} num">${txt}<small>${esc(sub)}</small></span>
+      </button></li>`;
+    }).join("");
+    $("#filas").innerHTML = filas;
+    const libres = CONFIG.apartamentos.filter(a => estadoNoche(a.id, HOY) === "libre").length;
+    const pie = $("#tablero-pie");
+    if (DISP) {
+      pie.textContent = (libres === 1 ? "1 apartamento libre esta noche." : `${libres} apartamentos libres esta noche.`) + " Toca uno para reservar o elegir otras fechas." + (DISP_DEMO ? " (Disponibilidad de ejemplo.)" : "");
+    } else {
+      pie.textContent = "Toca un apartamento para ver sus fechas y enviar tu solicitud.";
+    }
+  }
+  function siguienteLibre(apto) {
+    for (let d = HOY; d <= sumar(HOY, 90); d = sumar(d, 1)) if (!ocupada(apto, d)) return "libre el " + corto(d);
+    return "sin noches libres pronto";
+  }
+
+  /* ---------- Tarjetas ---------- */
+  let BUSQ = null; // { ll, sa, huespedes }
+  function fotoHTML(a, i) {
+    const src = a.fotos && a.fotos[i];
+    if (src) return `<div class="foto"><img src="${esc(src)}" alt="${esc(a.nombre)}, foto ${i + 1}" loading="lazy"></div>`;
+    return `<div class="foto"><div class="foto-vacia"><b>${esc(a.id)}</b><span>Foto del apartamento</span></div></div>`;
+  }
+  function tarjetas() {
+    $("#rejilla").innerHTML = CONFIG.apartamentos.map(a => {
+      let sello = "";
+      if (BUSQ && conDatos(a.id)) {
+        const ok = libreEntre(a.id, BUSQ.ll, BUSQ.sa);
+        sello = ok ? `<span class="sello libre">Libre en tus fechas</span>` : `<span class="sello ocupado">Ocupado en esas fechas</span>`;
+      }
+      const cap = a.huespedes ? `, hasta ${a.huespedes} huéspedes` : "";
+      const foto = fotoHTML(a, 0).replace('<div class="foto">', `<div class="foto">${sello}`);
+      return `<article class="tarjeta">
+        ${foto}
+        <h3>${esc(a.nombre)}</h3>
+        <p class="resumen">${esc(a.resumen + cap)}</p>
+        ${a.amenidades.length ? `<ul class="amenidades">${a.amenidades.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        <div class="pie">
+          <div class="precio"><b class="num">${cop(a.precio)}</b><small>por noche, desde</small></div>
+          <button class="btn btn-linea" type="button" data-abrir="${esc(a.id)}">Ver fechas</button>
+        </div>
+      </article>`;
+    }).join("");
+    const sub = $("#aptos-sub");
+    if (BUSQ) {
+      const n = dias(BUSQ.ll, BUSQ.sa);
+      sub.textContent = `Del ${largo(BUSQ.ll)} al ${largo(BUSQ.sa)}, ${n} ${n === 1 ? "noche" : "noches"}. ` + (DISP ? "Marcamos cuáles están libres." : "Abre un apartamento para enviar tu solicitud.");
+    }
+  }
+
+  /* ---------- Buscador de la portada ---------- */
+  function buscador() {
+    const ll = $("#b-llegada"), sa = $("#b-salida");
+    ll.min = HOY; ll.max = LIMITE; sa.min = MANANA; sa.max = LIMITE;
+    ll.addEventListener("change", () => {
+      if (ll.value) { sa.min = sumar(ll.value, 1); if (!sa.value || sa.value <= ll.value) sa.value = sumar(ll.value, 1); }
+    });
+    $("#buscador").addEventListener("submit", e => {
+      e.preventDefault();
+      const aviso = $("#b-aviso");
+      if (!ll.value || !sa.value) { aviso.textContent = "Elige la fecha de llegada y la de salida."; aviso.hidden = false; return; }
+      if (ll.value < HOY) { aviso.textContent = "La llegada no puede ser en una fecha pasada."; aviso.hidden = false; return; }
+      if (sa.value <= ll.value) { aviso.textContent = "La salida debe ser después de la llegada."; aviso.hidden = false; return; }
+      aviso.hidden = true;
+      BUSQ = { ll: ll.value, sa: sa.value, huespedes: Math.max(1, parseInt($("#b-huespedes").value, 10) || 1) };
+      tarjetas();
+      $("#apartamentos").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
+
+  /* ---------- Ventana del apartamento ---------- */
+  const V = { apto: null, ll: null, sa: null, mes: null };
+  const ventana = $("#ventana");
+
+  function abrir(id, ll, sa) {
+    const a = CONFIG.apartamentos.find(x => x.id === id);
+    if (!a) return;
+    V.apto = a; V.ll = null; V.sa = null;
+    if (ll && sa && libreEntre(id, ll, sa)) { V.ll = ll; V.sa = sa; }
+    else if (BUSQ && libreEntre(id, BUSQ.ll, BUSQ.sa)) { V.ll = BUSQ.ll; V.sa = BUSQ.sa; }
+    V.mes = (V.ll || HOY).slice(0, 7);
+    $("#v-titulo").textContent = a.nombre;
+    $("#v-resumen").textContent = a.resumen + (a.huespedes ? `, hasta ${a.huespedes} huéspedes` : "") + `, desde ${cop(a.precio)} la noche`;
+    const n = Math.max(1, Math.min(3, (a.fotos || []).length));
+    const gal = $("#v-galeria");
+    gal.className = "galeria" + (n === 1 ? " una" : "") + ((a.fotos || []).length ? "" : " vacia");
+    gal.innerHTML = Array.from({ length: n }, (_, i) => fotoHTML(a, i)).join("");
+    $("#v-amenidades").innerHTML = a.amenidades.length ? `<h3>Incluye</h3><ul class="amenidades">${a.amenidades.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+    const f = $("#form");
+    f.reset();
+    if (BUSQ) f.huespedes.value = BUSQ.huespedes;
+    $("#campo-empresa").hidden = true;
+    $("#form-error").hidden = true;
+    $("#v-formulario").hidden = false;
+    $("#v-listo").hidden = true;
+    const demo = $("#v-demo");
+    if (!db) { demo.textContent = "Vista previa: aquí la solicitud no se guarda en la base de datos. En la página publicada sí."; demo.hidden = false; }
+    else demo.hidden = true;
+    pintarCalendario();
+    if (typeof ventana.showModal === "function") ventana.showModal(); else ventana.setAttribute("open", "");
+    $("#v-cerrar").focus();
+  }
+  function cerrar() { if (ventana.open) ventana.close(); }
+
+  function pintarCalendario() {
+    const a = V.apto;
+    const [y, m] = V.mes.split("-").map(Number);
+    const meses = [0, 1].map(k => { const d = new Date(Date.UTC(y, m - 1 + k, 1)); return d.toISOString().slice(0, 7); });
+    const tope = V.ll && !V.sa ? topeSalida(a.id, V.ll) : null;
+    const html = meses.map(mm => {
+      const [yy, mo] = mm.split("-").map(Number);
+      const primero = `${mm}-01`;
+      const total = new Date(Date.UTC(yy, mo, 0)).getUTCDate();
+      const offset = (new Date(aUTC(primero)).getUTCDay() + 6) % 7; // lunes primero
+      let celdas = ["L", "M", "M", "J", "V", "S", "D"].map(d => `<span class="dsem" aria-hidden="true">${d}</span>`).join("");
+      for (let i = 0; i < offset; i++) celdas += `<span></span>`;
+      for (let dd = 1; dd <= total; dd++) {
+        const iso = `${mm}-${String(dd).padStart(2, "0")}`;
+        const pasado = iso < HOY || iso > LIMITE;
+        const occ = ocupada(a.id, iso);
+        const cls = ["dia"];
+        if (iso === HOY) cls.push("hoy");
+        if (occ) cls.push("ocupado");
+        let deshab = pasado;
+        if (tope && iso > V.ll) {
+          // Eligiendo salida: hasta la primera noche ocupada (ese día se puede salir).
+          if (iso > tope) deshab = true;
+          else if (occ) cls.push("salida-ok");
+        } else if (occ) {
+          deshab = true;
+        }
+        if (V.ll && iso === V.ll) cls.push("inicio");
+        if (V.ll && V.sa && iso === V.sa) cls.push("fin");
+        if (V.ll && !V.sa && iso === V.ll) cls.push("solo");
+        if (V.ll && V.sa && iso > V.ll && iso < V.sa) cls.push("rango");
+        const etiqueta = `${largo(iso)}${occ ? ", ocupado" : ""}`;
+        celdas += `<button type="button" class="${cls.join(" ")} num" data-dia="${iso}" ${deshab ? "disabled" : ""} aria-label="${esc(etiqueta)}">${dd}</button>`;
+      }
+      return `<div class="mes"><h4>${esc(cap(fmtMes.format(new Date(aUTC(primero)))))}</h4><div class="dias">${celdas}</div></div>`;
+    }).join("");
+    $("#meses").innerHTML = html;
+    $("#cal-ant").disabled = V.mes <= HOY.slice(0, 7);
+    $("#cal-sig").disabled = V.mes >= LIMITE.slice(0, 7);
+    $("#cal-ayuda").textContent = !V.ll ? "Toca el día de llegada." : !V.sa ? "Ahora toca el día de salida." : "Fechas listas. Puedes cambiarlas tocando otro día.";
+    resumenSeleccion();
+  }
+
+  function tocarDia(iso) {
+    const id = V.apto.id;
+    if (!V.ll || V.sa) {
+      if (ocupada(id, iso)) return;
+      V.ll = iso; V.sa = null;
+    } else if (iso <= V.ll) {
+      if (ocupada(id, iso)) return;
+      V.ll = iso;
+    } else if (iso <= topeSalida(id, V.ll)) {
+      V.sa = iso;
+    } else {
+      if (ocupada(id, iso)) return;
+      V.ll = iso; V.sa = null;
+    }
+    pintarCalendario();
+  }
+
+  function resumenSeleccion() {
+    const box = $("#v-sel");
+    const a = V.apto;
+    if (!V.ll) { box.className = "resumen-sel vacio"; box.textContent = conDatos(a.id) ? "Aún no has elegido fechas." : "Aún no has elegido fechas. Te confirmamos la disponibilidad por WhatsApp."; return; }
+    if (!V.sa) { box.className = "resumen-sel vacio"; box.textContent = `Llegada el ${largo(V.ll)}. Falta la salida.`; return; }
+    const n = dias(V.ll, V.sa);
+    box.className = "resumen-sel";
+    box.innerHTML = `<b>${esc(cap(largo(V.ll)))}</b> a <b>${esc(largo(V.sa))}</b>, ${n} ${n === 1 ? "noche" : "noches"}.<br>
+      Total estimado: <b class="num">${cop(n * a.precio)}</b>
+      <small>El valor final te lo confirmamos por WhatsApp; puede variar en fines de semana y eventos.</small>`;
+  }
+
+  /* ---------- Envío de la solicitud ---------- */
+  const limpiarTel = t => t.replace(/[^\d+]/g, "");
+  function conTiempo(promesa, ms) {
+    return Promise.race([promesa, new Promise((_, rej) => setTimeout(() => rej(new Error("tiempo")), ms))]);
+  }
+
+  async function enviar(e) {
+    e.preventDefault();
+    const f = e.target;
+    const err = $("#form-error");
+    const mostrar = t => { err.textContent = t; err.hidden = false; };
+    err.hidden = true;
+    if (f.sitio.value) return; // robot
+    if (!V.ll || !V.sa) return mostrar("Elige en el calendario el día de llegada y el de salida.");
+    if (!libreEntre(V.apto.id, V.ll, V.sa)) return mostrar("Esas fechas ya no están libres. Elige otras en el calendario.");
+    const nombre = f.nombre.value.trim();
+    const tel = limpiarTel(f.telefono.value);
+    const correo = f.correo.value.trim();
+    const huespedes = parseInt(f.huespedes.value, 10);
+    if (nombre.length < 2) { f.nombre.focus(); return mostrar("Escribe tu nombre."); }
+    if (tel.replace(/\D/g, "").length < 7) { f.telefono.focus(); return mostrar("Escribe un número de WhatsApp válido."); }
+    if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { f.correo.focus(); return mostrar("Revisa el correo o déjalo vacío."); }
+    if (!(huespedes >= 1 && huespedes <= 12)) { f.huespedes.focus(); return mostrar("Indica cuántos huéspedes serán (de 1 a 12)."); }
+    if (V.apto.huespedes && huespedes > V.apto.huespedes) { f.huespedes.focus(); return mostrar(`Este apartamento recibe hasta ${V.apto.huespedes} huéspedes.`); }
+    if (!f.motivo.value) { f.motivo.focus(); return mostrar("Elige el motivo del viaje."); }
+    if (!f.datos.checked) return mostrar("Para enviar la solicitud necesitamos tu autorización de datos.");
+
+    const noches = dias(V.ll, V.sa);
+    const doc = {
+      apto: V.apto.id, llegada: V.ll, salida: V.sa, noches, huespedes,
+      nombre, telefono: tel, motivo: f.motivo.value,
+      precioNoche: V.apto.precio, totalEstimado: noches * V.apto.precio,
+      fuente: FUENTE, estado: "nueva"
+    };
+    if (correo) doc.correo = correo;
+    if (f.empresa.value.trim()) doc.empresa = f.empresa.value.trim().slice(0, 80);
+    if (f.mensaje.value.trim()) doc.mensaje = f.mensaje.value.trim().slice(0, 500);
+
+    const btn = $("#form-enviar");
+    btn.disabled = true; btn.textContent = "Enviando…";
+    let codigo = null, guardada = false;
+    if (db) {
+      try {
+        const ref = db.collection("solicitudes").doc();
+        await conTiempo(ref.set(Object.assign({}, doc, { creado: firebase.firestore.FieldValue.serverTimestamp() })), 8000);
+        codigo = ref.id.slice(0, 6).toUpperCase();
+        guardada = true;
+      } catch (ex) { guardada = false; }
+    }
+    btn.disabled = false; btn.textContent = "Enviar solicitud";
+    listo(doc, codigo, guardada);
+  }
+
+  function listo(doc, codigo, guardada) {
+    const a = V.apto;
+    const msg = `Hola, quiero reservar el ${a.nombre} de ${CONFIG.marca}.\n`
+      + `Llegada: ${largo(doc.llegada)}\nSalida: ${largo(doc.salida)} (${doc.noches} ${doc.noches === 1 ? "noche" : "noches"})\n`
+      + `Huéspedes: ${doc.huespedes}\nMotivo: ${doc.motivo}${doc.empresa ? " (" + doc.empresa + ")" : ""}\n`
+      + `Nombre: ${doc.nombre}` + (codigo ? `\nSolicitud: ${codigo}` : "");
+    const link = waLink(msg);
+    const caja = $("#v-listo");
+    let cabeza, texto;
+    if (guardada) {
+      cabeza = "Solicitud enviada";
+      texto = `Te escribimos por WhatsApp para confirmar. Tu código es <span class="codigo">${esc(codigo)}</span>. Si quieres respuesta inmediata, envíanos el mensaje ahora.`;
+    } else if (db) {
+      cabeza = "Falta un paso";
+      texto = "No pudimos guardar la solicitud en este momento. Envíanosla por WhatsApp para no perderla: el mensaje ya va listo con tus fechas.";
+    } else {
+      cabeza = "Envíanos tu solicitud";
+      texto = "El mensaje de WhatsApp ya va listo con tus fechas y tus datos. Te confirmamos la disponibilidad por ahí.";
+    }
+    caja.innerHTML = `<h3>${cabeza}</h3><p>${texto}</p>
+      <p><b>${esc(a.nombre)}</b><br>${esc(cap(largo(doc.llegada)))} a ${esc(largo(doc.salida))}, ${doc.noches} ${doc.noches === 1 ? "noche" : "noches"}<br>Total estimado: <b class="num">${cop(doc.totalEstimado)}</b></p>
+      ${link ? `<a class="btn btn-wa" href="${esc(link)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>` : `<button class="btn btn-wa" type="button" disabled>Enviar por WhatsApp</button><p class="nota-demo">Falta configurar el número de WhatsApp de la página.</p>`}
+      <button class="btn btn-linea" type="button" id="v-otra">Hacer otra solicitud</button>`;
+    $("#v-formulario").hidden = true;
+    caja.hidden = false;
+    $("#v-otra").addEventListener("click", () => { caja.hidden = true; $("#v-formulario").hidden = false; });
+    caja.querySelector(".btn").focus();
+  }
+
+  /* ---------- Eventos ---------- */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-abrir]");
+    if (b) abrir(b.dataset.abrir, b.dataset.ll, b.dataset.sa);
+    const d = e.target.closest("[data-dia]");
+    if (d && !d.disabled) tocarDia(d.dataset.dia);
+  });
+  $("#v-cerrar").addEventListener("click", cerrar);
+  ventana.addEventListener("click", e => { if (e.target === ventana) cerrar(); });
+  $("#cal-ant").addEventListener("click", () => { const [y, m] = V.mes.split("-").map(Number); V.mes = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); pintarCalendario(); });
+  $("#cal-sig").addEventListener("click", () => { const [y, m] = V.mes.split("-").map(Number); V.mes = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); pintarCalendario(); });
+  $("#form").addEventListener("submit", enviar);
+  $("#form").motivo.addEventListener("change", e => { $("#campo-empresa").hidden = e.target.value !== "Trabajo"; });
+
+  /* ---------- Arranque ---------- */
+  textosGenerales();
+  preguntas();
+  prepararBotonesWA();
+  buscador();
+  tablero();
+  tarjetas();
+  fetch(CONFIG.disponibilidadUrl, { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      if (j && j.apartamentos && Object.keys(j.apartamentos).length) {
+        DISP = j.apartamentos; DISP_DEMO = !!j.demo;
+        tablero(); tarjetas();
+        if (ventana.open) pintarCalendario();
+      }
+    })
+    .catch(() => {});
+})();
+</script>
+</body>
+</html>

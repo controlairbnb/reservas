@@ -1,0 +1,56 @@
+name: Publicar sitio y calendarios
+
+# Publica la página y, de paso, lee los calendarios de Airbnb para marcar
+# las noches ocupadas. Corre cada vez que se sube un cambio y cada hora.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Leer calendarios de Airbnb
+        run: |
+          mkdir -p _site
+          node scripts/sync-ical.mjs _site/disponibilidad.json
+        env:
+          ICAL_URLS: ${{ secrets.ICAL_URLS }}
+          PREV_URL: ${{ steps.pages.outputs.base_url }}/disponibilidad.json
+
+      - name: Preparar archivos del sitio
+        run: |
+          cp index.html _site/
+          if [ -d fotos ]; then cp -r fotos _site/; fi
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
