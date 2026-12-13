@@ -11,6 +11,7 @@
 <meta property="og:description" content="Reserva directo y paga menos que en las plataformas. Te confirmamos por WhatsApp.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0B3D3A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%230B3D3A'/%3E%3Cpath d='M12 41V22a12 12 0 0 1 24 0v19' fill='none' stroke='%236EE7C8' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M17.5 41a6.5 6.5 0 0 1 13 0z' fill='%23FF7A5C'/%3E%3Cpath d='M7 41h34' stroke='%236EE7C8' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
@@ -29,6 +30,7 @@
   --libre: #6EE7C8;
   --libre-suave: #E3F7F1;
   --coral: #D63B2F;
+  --sol: #FF7A5C;
   --coral-osc: #B93226;
   --wa: #0E7A41;
   --wa-osc: #0A6034;
@@ -59,9 +61,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Encabezado ---------- */
 .barra { background: var(--noche); color: #fff; position: sticky; top: 0; z-index: 20; }
 .barra .envoltura { display: flex; align-items: center; gap: 24px; min-height: 64px; }
-.marca { color: #fff; text-decoration: none; display: flex; flex-direction: column; line-height: 1.05; }
+.marca { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; line-height: 1.05; }
+.marca .letras { display: flex; flex-direction: column; }
+.logo-marca { width: 38px; height: 38px; flex: none; color: var(--libre); }
 .marca b { font-size: 21px; font-weight: 800; font-stretch: 78%; letter-spacing: 0.01em; }
-.marca span { font-size: 12.5px; color: rgba(255,255,255,0.7); }
+.marca .letras span { font-size: 12.5px; color: rgba(255,255,255,0.7); }
 .menu { display: flex; gap: 22px; margin-left: auto; }
 .menu a { color: rgba(255,255,255,0.85); text-decoration: none; font-size: 15px; }
 .menu a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
@@ -80,21 +84,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 860px) { .menu { display: none; } .barra .btn-wa { margin-left: auto; } }
 
 /* ---------- Portada: tablero de esta noche ---------- */
-.portada { background: var(--noche); color: #fff; padding-block: 56px 72px; }
+.portada { background: var(--noche); color: #fff; padding-block: 72px 88px; position: relative; overflow: hidden; isolation: isolate; }
+.portada-fondo { position: absolute; inset: 0; z-index: -1; }
+.portada-fondo img, .portada-fondo video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.portada-fondo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,42,40,0.97) 0%, rgba(11,61,58,0.9) 36%, rgba(11,61,58,0.6) 68%, rgba(11,61,58,0.42) 100%); }
+@media (max-width: 960px) { .portada-fondo::after { background: linear-gradient(180deg, rgba(11,61,58,0.72) 0%, rgba(8,46,44,0.94) 42%, rgba(8,46,44,0.98) 100%); } }
 .portada .envoltura { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "texto tablero" "buscador tablero"; column-gap: 56px; row-gap: 30px; align-items: start; }
 .portada-texto { grid-area: texto; }
 .portada .buscador { grid-area: buscador; }
 .portada .tablero { grid-area: tablero; }
 .portada h1 { font-size: clamp(2.5rem, 5.6vw, 4.4rem); line-height: 0.98; font-weight: 800; font-stretch: 68%; margin: 0 0 22px; letter-spacing: -0.005em; text-wrap: balance; }
 .portada .bajada { font-size: 19px; color: rgba(255,255,255,0.82); max-width: 34em; margin: 0; }
-.buscador { background: var(--noche-2); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr 0.7fr auto; gap: 12px; align-items: end; }
+.buscador { background: rgba(17,80,76,0.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr 0.7fr auto; gap: 12px; align-items: end; }
 .buscador label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: rgba(255,255,255,0.75); min-width: 0; }
 .buscador input { background: #fff; color: var(--tinta); border: 0; border-radius: 7px; padding: 10px 10px; min-width: 0; width: 100%; font-size: 16px; }
 .buscador .btn { height: 44px; }
 .buscador .aviso { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--libre); min-height: 0; }
 @media (max-width: 640px) { .buscador { grid-template-columns: 1fr 1fr; } .buscador .btn { padding-inline: 10px; white-space: nowrap; } }
 
-.tablero { border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; overflow: hidden; background: #082E2C; }
+.tablero { border: 1px solid rgba(255,255,255,0.18); border-radius: 14px; overflow: hidden; background: rgba(8,46,44,0.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 24px 60px rgba(3,20,19,0.35); }
 .tablero header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid rgba(255,255,255,0.12); }
 .tablero header h2 { margin: 0; font-size: 22px; font-weight: 750; font-stretch: 75%; }
 .tablero header p { margin: 0; font-size: 14px; color: rgba(255,255,255,0.65); text-align: right; }
@@ -114,14 +122,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tablero footer { padding: 12px 20px; font-size: 13.5px; color: rgba(255,255,255,0.6); border-top: 1px solid rgba(255,255,255,0.12); }
 @media (max-width: 960px) { .portada .envoltura { grid-template-columns: minmax(0, 1fr); grid-template-areas: "texto" "tablero" "buscador"; row-gap: 28px; } }
 @media (max-width: 560px) {
-  .portada { padding-block: 36px 48px; }
+  .portada { padding-block: 40px 52px; }
   .portada .bajada { font-size: 17px; }
   .fila { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; padding: 12px 16px; }
   .fila .apto { font-size: 26px; }
   .fila .que small { display: none; }
   .tablero header { padding: 16px 16px 12px; }
   .tablero footer { padding: 12px 16px; }
-  .marca span { display: none; }
+  .marca .letras span { display: none; }
+  .logo-marca { width: 32px; height: 32px; }
 }
 
 /* ---------- Secciones ---------- */
@@ -171,6 +180,46 @@ h2.grande { font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.04; font-wei
 .dos h3 { margin: 0 0 6px; font-size: 21px; font-stretch: 85%; }
 .dos p { margin: 0; color: rgba(255,255,255,0.8); }
 @media (max-width: 760px) { .dos { grid-template-columns: minmax(0, 1fr); } }
+
+
+.carrusel { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radio); overflow: hidden; background: var(--fondo-2); }
+.pista { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pista::-webkit-scrollbar { display: none; }
+.pista img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; cursor: pointer; }
+.carrusel .sello, .carrusel .ref { z-index: 2; }
+.c-puntos { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
+.c-puntos i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 0 3px rgba(0,0,0,0.25); }
+.c-puntos i.activo { background: #fff; }
+.c-flecha { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.94); color: var(--noche); font-size: 22px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s; display: flex; align-items: center; justify-content: center; padding: 0 0 2px; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+.c-flecha.ant { left: 10px; }
+.c-flecha.sig { right: 10px; }
+.carrusel:hover .c-flecha, .c-flecha:focus-visible { opacity: 1; }
+@media (hover: none) { .c-flecha { display: none; } }
+
+/* Etiqueta de foto de referencia (se quita cuando lleguen las fotos reales) */
+.ref { position: absolute; left: 10px; bottom: 10px; background: rgba(7, 42, 40, 0.72); color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 5px; }
+
+/* Empresas: tres bloques */
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-bottom: 32px; }
+.tres > div { border-left: 3px solid var(--libre); padding-left: 20px; }
+.tres h3 { margin: 0 0 6px; font-size: 21px; font-stretch: 85%; }
+.tres p { margin: 0; color: rgba(255,255,255,0.8); }
+@media (max-width: 900px) { .tres { grid-template-columns: minmax(0, 1fr); } }
+
+/* Recuperación después de una cirugía */
+.recuperacion .envoltura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; }
+.recuperacion .imagen { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--fondo-2); }
+.recuperacion .imagen img { width: 100%; height: 100%; object-fit: cover; }
+.recuperacion .titulo { margin-bottom: 22px; }
+.puntos { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 14px; }
+.puntos li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start; }
+.puntos li::before { content: ""; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: var(--libre-suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230F6B63' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
+.puntos b { display: block; color: var(--noche); font-size: 17.5px; }
+.puntos span { color: var(--gris); font-size: 16px; }
+.convenio-clinicas { margin: 18px 0 0; font-size: 15.5px; color: var(--gris); max-width: 36em; }
+.convenio-clinicas a { font-weight: 650; }
+@media (max-width: 900px) { .recuperacion .envoltura { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
+.sec-suave { background: var(--fondo-2); }
 
 /* Preguntas */
 .preguntas { max-width: 780px; }
@@ -271,11 +320,12 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
 
 <header class="barra">
   <div class="envoltura">
-    <a class="marca" href="#inicio"><b data-marca>Country Suites</b><span>Apartamentos en el norte de Barranquilla</span></a>
+    <a class="marca" href="#inicio"><svg class="logo-marca" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 41V22a12 12 0 0 1 24 0v19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M17.5 41a6.5 6.5 0 0 1 13 0z" fill="var(--sol)"/><path d="M7 41h34" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg><span class="letras"><b data-marca>Country Suites</b><span>Apartamentos en el norte de Barranquilla</span></span></a>
     <nav class="menu" aria-label="Secciones">
       <a href="#apartamentos">Apartamentos</a>
       <a href="#reservar">Cómo reservar</a>
-      <a href="#empresas">Empresas y estancias largas</a>
+      <a href="#empresas">Empresas</a>
+      <a href="#recuperacion">Recuperación</a>
       <a href="#preguntas">Preguntas</a>
     </nav>
     <a class="btn btn-wa" data-wa="general" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>WhatsApp</a>
@@ -284,6 +334,7 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
 
 <main id="inicio">
   <section class="portada" aria-labelledby="titulo-portada">
+    <div class="portada-fondo" id="portada-fondo" aria-hidden="true"></div>
     <div class="envoltura">
       <div class="portada-texto">
         <h1 id="titulo-portada">Apartamentos en el norte de Barranquilla, reservando directo.</h1>
@@ -337,23 +388,47 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
     <div class="envoltura">
       <div class="titulo">
         <h2 class="grande" id="titulo-empresas">Para empresas y estancias largas</h2>
-        <p>Si vienes seguido a Barranquilla o necesitas quedarte semanas, te hacemos una tarifa aparte.</p>
+        <p>Si tu equipo viene seguido a Barranquilla o alguien necesita quedarse semanas, te hacemos un convenio.</p>
       </div>
-      <div class="dos">
+      <div class="tres">
         <div>
-          <h3>Convenios para empresas</h3>
-          <p>Tarifa fija por noche para tu equipo y un solo contacto para reservar. Ideal para viajes de trabajo de una o dos noches, que se reservan de un día para otro.</p>
+          <h3>Pagan solo las noches que usan</h3>
+          <p>Tu equipo llega a cualquier apartamento que esté libre y la empresa paga únicamente las noches que se quedó. Un solo contacto para reservar, incluso de un día para otro.</p>
+        </div>
+        <div>
+          <h3>Factura a nombre de la empresa</h3>
+          <p>Tarifa corporativa por noche más IVA, con la factura a nombre de la empresa para que la legalización del viaje sea sencilla.</p>
         </div>
         <div>
           <h3>Un mes o más</h3>
-          <p>Tarifa mensual para trabajos temporales, traslados o tratamientos médicos. Te quedas en un apartamento completo, con cocina y espacio para un acompañante.</p>
+          <p>Tarifa mensual para trabajos temporales, traslados o proyectos largos. Un apartamento completo, con cocina, wifi y espacio para trabajar.</p>
         </div>
       </div>
-      <a class="btn btn-sol" data-wa="empresas" href="#" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+      <a class="btn btn-sol" data-wa="empresas" href="#" target="_blank" rel="noopener">Cotizar convenio por WhatsApp</a>
     </div>
   </section>
 
-  <section id="preguntas" aria-labelledby="titulo-preguntas">
+  <section id="recuperacion" class="recuperacion" aria-labelledby="titulo-recuperacion">
+    <div class="envoltura">
+      <div class="imagen" id="recuperacion-imagen"><img src="fotos/clinicas-1.jpg" alt="Habitación tranquila con luz natural" loading="lazy"></div>
+      <div>
+        <div class="titulo">
+          <h2 class="grande" id="titulo-recuperacion">Recupérate de tu cirugía con calma</h2>
+          <p>Si vienes a Barranquilla por un procedimiento, te quedas en un apartamento completo en vez de una habitación de hotel.</p>
+        </div>
+        <ul class="puntos">
+          <li><div><b>Edificio con ascensor</b><span>Sin escaleras al llegar de la clínica ni en los días de control.</span></div></li>
+          <li><div><b>Espacio para tu acompañante</b><span>Habitación aparte para quien te cuida, sin pagar otra estadía.</span></div></li>
+          <li><div><b>Cocina propia</b><span>Para preparar la dieta que te indique tu médico.</span></div></li>
+          <li><div><b>Tarifa según tu recuperación</b><span>Te cotizamos por las semanas que necesites, con fechas flexibles por si tu salida se mueve.</span></div></li>
+        </ul>
+        <a class="btn btn-sol" data-wa="recuperacion" href="#" target="_blank" rel="noopener">Cotizar mi estadía por WhatsApp</a>
+        <p class="convenio-clinicas">¿Eres clínica o cirujano? <a href="#" data-wa="clinicas" target="_blank" rel="noopener">Hablemos de un convenio para tus pacientes.</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="preguntas" class="sec-suave" aria-labelledby="titulo-preguntas">
     <div class="envoltura">
       <div class="titulo"><h2 class="grande" id="titulo-preguntas">Preguntas</h2></div>
       <div class="preguntas" id="lista-preguntas"></div>
@@ -364,7 +439,7 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
 <footer class="pie-sitio">
   <div class="envoltura">
     <div>
-      <p><b style="color:#fff" data-marca>Country Suites</b><br>Apartamentos amoblados en el norte de Barranquilla.</p>
+      <p class="marca"><svg class="logo-marca" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 41V22a12 12 0 0 1 24 0v19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M17.5 41a6.5 6.5 0 0 1 13 0z" fill="var(--sol)"/><path d="M7 41h34" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg><span class="letras"><b data-marca>Country Suites</b><span>Apartamentos amoblados en el norte de Barranquilla.</span></span></p>
       <p id="pie-rnt"></p>
       <p id="pie-contacto"></p>
     </div>
@@ -448,6 +523,13 @@ const CONFIG = {
   rnt: "",
   // Cuánto más barato es reservar directo frente a las plataformas (para los textos).
   descuentoDirecto: 8,
+  // true mientras las fotos sean de referencia (muestra la etiqueta "Foto de referencia").
+  // Pásalo a false cuando estén las fotos reales de los apartamentos.
+  fotosDeReferencia: true,
+  // Fondo de la portada: una foto y, si quieres, un video corto (mp4, sin sonido, 10-20 s).
+  // Si hay video, la foto se usa mientras carga y en celulares con ahorro de datos.
+  portada: "fotos/portada.jpg",
+  portadaVideo: "",
   // Horarios. Déjalos vacíos si aún no están definidos.
   horaLlegada: "",
   horaSalida: "",
@@ -457,17 +539,17 @@ const CONFIG = {
   // "fotos" = rutas de imágenes, ej. ["fotos/6-1.jpg", "fotos/6-2.jpg"].
   apartamentos: [
     { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones",          precio: 255000, huespedes: null,
-      amenidades: ["Aire acondicionado", "Parqueadero", "TV", "Agua caliente"], fotos: [] },
+      amenidades: ["Aire acondicionado", "Parqueadero", "TV", "Agua caliente"], fotos: ["fotos/4-1.jpg", "fotos/4-2.jpg", "fotos/4-3.jpg"] },
     { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones",          precio: 255000, huespedes: null,
-      amenidades: ["Aire acondicionado", "Parqueadero", "TV", "Agua caliente"], fotos: [] },
+      amenidades: ["Aire acondicionado", "Parqueadero", "TV", "Agua caliente"], fotos: ["fotos/4b-1.jpg", "fotos/4b-2.jpg", "fotos/4b-3.jpg"] },
     { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones",  precio: 230000, huespedes: null,
-      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero", "TV"], fotos: [] },
+      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero", "TV"], fotos: ["fotos/5-1.jpg", "fotos/5-2.jpg", "fotos/5-3.jpg"] },
     { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo", precio: 160000, huespedes: null,
-      amenidades: [], fotos: [] },
+      amenidades: [], fotos: ["fotos/5b-1.jpg", "fotos/5b-2.jpg", "fotos/5b-3.jpg"] },
     { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones y jacuzzi", precio: 295000, huespedes: null,
-      amenidades: ["Jacuzzi", "Aire acondicionado", "Wifi", "Parqueadero", "Totalmente equipado"], fotos: [] },
+      amenidades: ["Jacuzzi", "Aire acondicionado", "Wifi", "Parqueadero", "Totalmente equipado"], fotos: ["fotos/6-1.jpg", "fotos/6-2.jpg", "fotos/6-3.jpg"] },
     { id: "802", nombre: "Apartamento 802",  resumen: "Moderno y central",       precio: 295000, huespedes: null,
-      amenidades: [], fotos: [] }
+      amenidades: [], fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg"] }
   ]
 };
 
@@ -508,7 +590,8 @@ const firebaseConfig = {
 
   /* ---------- Origen de la visita (para saber qué publicidad funciona) ---------- */
   const params = new URLSearchParams(location.search);
-  const FUENTE = (params.get("utm_source") || params.get("origen") || (document.referrer ? new URL(document.referrer).hostname : "directo")).slice(0, 60);
+  const DEMO = params.has("demo");
+  const FUENTE = DEMO ? "demo" : (params.get("utm_source") || params.get("origen") || (document.referrer ? new URL(document.referrer).hostname : "directo")).slice(0, 60);
 
   /* ---------- Firebase (si no carga, la página sigue funcionando por WhatsApp) ---------- */
   let db = null;
@@ -542,7 +625,9 @@ const firebaseConfig = {
   const waLink = texto => CONFIG.whatsapp ? "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(texto) : "";
   const textos = {
     general: () => `Hola, quiero información sobre los apartamentos de ${CONFIG.marca}.`,
-    empresas: () => `Hola, quiero cotizar una tarifa para empresa o una estancia larga en ${CONFIG.marca}.`
+    empresas: () => `Hola, quiero cotizar un convenio para empresa o una estancia larga en ${CONFIG.marca}.`,
+    recuperacion: () => `Hola, voy a Barranquilla por un procedimiento y quiero cotizar un apartamento en ${CONFIG.marca} para mi recuperación.`,
+    clinicas: () => `Hola, somos una clínica / consultorio y queremos hablar de un convenio de alojamiento para pacientes con ${CONFIG.marca}.`
   };
   function prepararBotonesWA() {
     $$("[data-wa]").forEach(a => {
@@ -567,6 +652,17 @@ const firebaseConfig = {
       ? `WhatsApp: <a href="${esc(waLink(textos.general()))}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp.replace(/\D/g, "").replace(/^(\d{2})(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4"))}</a>`
       : "WhatsApp: pendiente";
     $("#tablero-fecha").textContent = cap(largo(HOY));
+  }
+
+  /* ---------- Fondo de la portada ---------- */
+  function fondoPortada() {
+    const caja = $("#portada-fondo");
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData);
+    if (CONFIG.portadaVideo && !quieto) {
+      caja.innerHTML = `<video autoplay muted loop playsinline preload="metadata" poster="${esc(CONFIG.portada)}"><source src="${esc(CONFIG.portadaVideo)}" type="video/mp4"></video>`;
+    } else if (CONFIG.portada) {
+      caja.innerHTML = `<img src="${esc(CONFIG.portada)}" alt="" fetchpriority="high">`;
+    }
   }
 
   /* ---------- Preguntas ---------- */
@@ -621,7 +717,8 @@ const firebaseConfig = {
   let BUSQ = null; // { ll, sa, huespedes }
   function fotoHTML(a, i) {
     const src = a.fotos && a.fotos[i];
-    if (src) return `<div class="foto"><img src="${esc(src)}" alt="${esc(a.nombre)}, foto ${i + 1}" loading="lazy"></div>`;
+    const ref = CONFIG.fotosDeReferencia && i === 0 ? `<span class="ref">Foto de referencia</span>` : "";
+    if (src) return `<div class="foto"><img src="${esc(src)}" alt="${esc(a.nombre)}, foto ${i + 1}" loading="lazy">${ref}</div>`;
     return `<div class="foto"><div class="foto-vacia"><b>${esc(a.id)}</b><span>Foto del apartamento</span></div></div>`;
   }
   function tarjetas() {
@@ -632,7 +729,18 @@ const firebaseConfig = {
         sello = ok ? `<span class="sello libre">Libre en tus fechas</span>` : `<span class="sello ocupado">Ocupado en esas fechas</span>`;
       }
       const cap = a.huespedes ? `, hasta ${a.huespedes} huéspedes` : "";
-      const foto = fotoHTML(a, 0).replace('<div class="foto">', `<div class="foto">${sello}`);
+      const fotos = a.fotos || [];
+      let foto;
+      if (fotos.length) {
+        const ref = CONFIG.fotosDeReferencia ? `<span class="ref">Foto de referencia</span>` : "";
+        const varias = fotos.length > 1;
+        foto = `<div class="carrusel">${sello}
+          <div class="pista">${fotos.map((src, i) => `<img src="${esc(src)}" alt="${esc(a.nombre)}, foto ${i + 1}" loading="lazy" data-abrir="${esc(a.id)}">`).join("")}</div>
+          ${varias ? `<button class="c-flecha ant" type="button" data-paso="-1" aria-label="Foto anterior">‹</button><button class="c-flecha sig" type="button" data-paso="1" aria-label="Foto siguiente">›</button><div class="c-puntos">${fotos.map((_, i) => `<i${i ? "" : ' class="activo"'}></i>`).join("")}</div>` : ""}
+          ${ref}</div>`;
+      } else {
+        foto = fotoHTML(a, 0).replace('<div class="foto">', `<div class="foto">${sello}`);
+      }
       return `<article class="tarjeta">
         ${foto}
         <h3>${esc(a.nombre)}</h3>
@@ -644,6 +752,14 @@ const firebaseConfig = {
         </div>
       </article>`;
     }).join("");
+    $$("#rejilla .pista").forEach(p => {
+      const puntos = $$(".c-puntos i", p.parentElement);
+      if (!puntos.length) return;
+      p.addEventListener("scroll", () => {
+        const i = Math.round(p.scrollLeft / p.clientWidth);
+        puntos.forEach((d, k) => d.classList.toggle("activo", k === i));
+      }, { passive: true });
+    });
     const sub = $("#aptos-sub");
     if (BUSQ) {
       const n = dias(BUSQ.ll, BUSQ.sa);
@@ -861,6 +977,13 @@ const firebaseConfig = {
 
   /* ---------- Eventos ---------- */
   document.addEventListener("click", e => {
+    const f = e.target.closest("[data-paso]");
+    if (f) {
+      const p = $(".pista", f.parentElement), n = p.children.length;
+      const i = (Math.round(p.scrollLeft / p.clientWidth) + Number(f.dataset.paso) + n) % n;
+      p.scrollTo({ left: i * p.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      return;
+    }
     const b = e.target.closest("[data-abrir]");
     if (b) abrir(b.dataset.abrir, b.dataset.ll, b.dataset.sa);
     const d = e.target.closest("[data-dia]");
@@ -875,12 +998,19 @@ const firebaseConfig = {
 
   /* ---------- Arranque ---------- */
   textosGenerales();
+  fondoPortada();
   preguntas();
   prepararBotonesWA();
   buscador();
   tablero();
   tarjetas();
-  fetch(CONFIG.disponibilidadUrl, { cache: "no-store" })
+  // Con ?demo=1 en el link se muestra una ocupación de ejemplo, para presentar la página.
+  if (DEMO) {
+    const r = (a, b) => [sumar(HOY, a), sumar(HOY, b)];
+    DISP = { "4": [r(0, 3), r(9, 12)], "4B": [r(2, 5), r(16, 19)], "5": [r(-1, 1), r(6, 10)], "5B": [r(4, 6)], "6": [r(0, 2), r(14, 18)], "802": [r(1, 4), r(20, 23)] };
+    DISP_DEMO = true;
+    tablero(); tarjetas();
+  } else fetch(CONFIG.disponibilidadUrl, { cache: "no-store" })
     .then(r => r.ok ? r.json() : null)
     .then(j => {
       if (j && j.apartamentos && Object.keys(j.apartamentos).length) {
