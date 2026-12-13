@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,15 +42,46 @@ jobs:
           ICAL_URLS: ${{ secrets.ICAL_URLS }}
           PREV_URL: ${{ steps.pages.outputs.base_url }}/disponibilidad.json
 
+      # En la revisión de cada hora solo se publica si cambió alguna reserva.
+      # Así hay menos publicaciones y no se cruzan con las de los cambios de la página.
+      - id: cambio
+        name: Revisar si cambiaron las reservas
+        run: |
+          node -e '
+            const fs = require("fs");
+            const nuevo = JSON.parse(fs.readFileSync("_site/disponibilidad.json", "utf8")).apartamentos;
+            fetch(process.env.PREV_URL, { signal: AbortSignal.timeout(15000) })
+              .then(r => r.ok ? r.json() : null)
+              .catch(() => null)
+              .then(prev => {
+                const igual = prev && JSON.stringify(prev.apartamentos) === JSON.stringify(nuevo);
+                fs.appendFileSync(process.env.GITHUB_OUTPUT, "publicar=" + (igual ? "no" : "si") + "\n");
+                console.log(igual ? "Sin cambios en las reservas: no se publica." : "Hay cambios: se publica.");
+              });
+          '
+        env:
+          PREV_URL: ${{ steps.pages.outputs.base_url }}/disponibilidad.json
+
       - name: Preparar archivos del sitio
         run: |
           cp index.html _site/
           if [ -d fotos ]; then cp -r fotos _site/; fi
           touch _site/.nojekyll
 
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'schedule' || steps.cambio.outputs.publicar == 'si'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
+      # Si GitHub todavía está terminando una publicación anterior, espera y lo intenta otra vez.
       - id: deploy
+        if: github.event_name != 'schedule' || steps.cambio.outputs.publicar == 'si'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 90
+
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
