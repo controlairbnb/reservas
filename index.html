@@ -216,6 +216,7 @@ h2.grande { font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.04; font-wei
 .puntos li::before { content: ""; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: var(--libre-suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230F6B63' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .puntos b { display: block; color: var(--noche); font-size: 17.5px; }
 .puntos span { color: var(--gris); font-size: 16px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 .convenio-clinicas { margin: 18px 0 0; font-size: 15.5px; color: var(--gris); max-width: 36em; }
 .convenio-clinicas a { font-weight: 650; }
 @media (max-width: 900px) { .recuperacion .envoltura { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
@@ -393,7 +394,7 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
       <div class="tres">
         <div>
           <h3>Pagan solo las noches que usan</h3>
-          <p>Tu equipo llega a cualquier apartamento que esté libre y la empresa paga únicamente las noches que se quedó. Un solo contacto para reservar, incluso de un día para otro.</p>
+          <p>Tu equipo llega a cualquier apartamento libre del edificio Caridi y la empresa paga únicamente las noches que se quedó. Un solo contacto para reservar, incluso de un día para otro.</p>
         </div>
         <div>
           <h3>Factura a nombre de la empresa</h3>
@@ -414,7 +415,7 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
       <div>
         <div class="titulo">
           <h2 class="grande" id="titulo-recuperacion">Recupérate de tu cirugía con calma</h2>
-          <p>Si vienes a Barranquilla por un procedimiento, te quedas en un apartamento completo en vez de una habitación de hotel.</p>
+          <p>Si vienes a Barranquilla por un procedimiento, te quedas en el apartamento 802 del edificio Blue 75: un apartamento completo en vez de una habitación de hotel.</p>
         </div>
         <ul class="puntos">
           <li><div><b>Edificio con ascensor</b><span>Sin escaleras al llegar de la clínica ni en los días de control.</span></div></li>
@@ -422,7 +423,10 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
           <li><div><b>Cocina propia</b><span>Para preparar la dieta que te indique tu médico.</span></div></li>
           <li><div><b>Tarifa según tu recuperación</b><span>Te cotizamos por las semanas que necesites, con fechas flexibles por si tu salida se mueve.</span></div></li>
         </ul>
-        <a class="btn btn-sol" data-wa="recuperacion" href="#" target="_blank" rel="noopener">Cotizar mi estadía por WhatsApp</a>
+        <div class="acciones">
+          <a class="btn btn-sol" data-wa="recuperacion" href="#" target="_blank" rel="noopener">Cotizar mi estadía por WhatsApp</a>
+          <button class="btn btn-linea" type="button" data-abrir="802">Ver fechas libres</button>
+        </div>
         <p class="convenio-clinicas">¿Eres clínica o cirujano? <a href="#" data-wa="clinicas" target="_blank" rel="noopener">Hablemos de un convenio para tus pacientes.</a></p>
       </div>
     </div>
@@ -548,8 +552,8 @@ const CONFIG = {
       amenidades: [], fotos: ["fotos/5b-1.jpg", "fotos/5b-2.jpg", "fotos/5b-3.jpg"] },
     { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones y jacuzzi", precio: 295000, huespedes: null,
       amenidades: ["Jacuzzi", "Aire acondicionado", "Wifi", "Parqueadero", "Totalmente equipado"], fotos: ["fotos/6-1.jpg", "fotos/6-2.jpg", "fotos/6-3.jpg"] },
-    { id: "802", nombre: "Apartamento 802",  resumen: "Moderno y central",       precio: 295000, huespedes: null,
-      amenidades: [], fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg"] }
+    { id: "802", nombre: "Apartamento 802",  resumen: "Edificio Blue 75, para recuperación", precio: 295000, huespedes: null,
+      amenidades: ["Ascensor", "Cocina", "Espacio para acompañante"], fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg"] }
   ]
 };
 
@@ -626,7 +630,7 @@ const firebaseConfig = {
   const textos = {
     general: () => `Hola, quiero información sobre los apartamentos de ${CONFIG.marca}.`,
     empresas: () => `Hola, quiero cotizar un convenio para empresa o una estancia larga en ${CONFIG.marca}.`,
-    recuperacion: () => `Hola, voy a Barranquilla por un procedimiento y quiero cotizar un apartamento en ${CONFIG.marca} para mi recuperación.`,
+    recuperacion: () => `Hola, voy a Barranquilla por un procedimiento y quiero cotizar el apartamento de Blue 75 en ${CONFIG.marca} para mi recuperación.`,
     clinicas: () => `Hola, somos una clínica / consultorio y queremos hablar de un convenio de alojamiento para pacientes con ${CONFIG.marca}.`
   };
   function prepararBotonesWA() {
@@ -656,6 +660,7 @@ const firebaseConfig = {
 
   /* ---------- Fondo de la portada ---------- */
   function fondoPortada() {
+    if (CONFIG.fotosDeReferencia) $("#recuperacion-imagen").insertAdjacentHTML("beforeend", `<span class="ref">Foto de referencia</span>`);
     const caja = $("#portada-fondo");
     const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData);
     if (CONFIG.portadaVideo && !quieto) {
