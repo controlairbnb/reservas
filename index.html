@@ -411,7 +411,7 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
 
   <section id="recuperacion" class="recuperacion" aria-labelledby="titulo-recuperacion">
     <div class="envoltura">
-      <div class="imagen" id="recuperacion-imagen"><img src="fotos/clinicas-1.jpg" alt="Habitación tranquila con luz natural" loading="lazy"></div>
+      <div class="imagen" id="recuperacion-imagen"><img src="fotos/clinicas-1.jpg" alt="Habitación principal del apartamento 802, edificio Blue 75" loading="lazy"></div>
       <div>
         <div class="titulo">
           <h2 class="grande" id="titulo-recuperacion">Recupérate de tu cirugía con calma</h2>
@@ -529,7 +529,7 @@ const CONFIG = {
   descuentoDirecto: 8,
   // true mientras las fotos sean de referencia (muestra la etiqueta "Foto de referencia").
   // Pásalo a false cuando estén las fotos reales de los apartamentos.
-  fotosDeReferencia: true,
+  fotosDeReferencia: false,
   // Fondo de la portada: una foto y, si quieres, un video corto (mp4, sin sonido, 10-20 s).
   // Si hay video, la foto se usa mientras carga y en celulares con ahorro de datos.
   portada: "fotos/portada.jpg",
@@ -542,21 +542,24 @@ const CONFIG = {
   // Apartamentos. "precio" = precio por noche reservando directo (desde).
   // "fotos" = rutas de imágenes, ej. ["fotos/6-1.jpg", "fotos/6-2.jpg"].
   apartamentos: [
-    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones y 2 baños, 4 camas", precio: 255000, huespedes: 7, referencia: false,
+    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones y 2 baños, 4 camas", precio: 255000, huespedes: 7, referencia: false, rnt: "303208",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora y secadora", "Zona de trabajo", "TV"],
       fotos: ["fotos/4-1.jpg", "fotos/4-2.jpg", "fotos/4-3.jpg", "fotos/4-4.jpg", "fotos/4-5.jpg"] },
-    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones y 2 baños, 4 camas", precio: 255000, huespedes: 7, referencia: false,
+    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones y 2 baños, 4 camas", precio: 255000, huespedes: 7, referencia: false, rnt: "303210",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "TV"],
       fotos: ["fotos/4b-1.jpg", "fotos/4b-2.jpg", "fotos/4b-3.jpg", "fotos/4b-4.jpg", "fotos/4b-5.jpg"] },
-    { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones",  precio: 230000, huespedes: null,
-      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero", "TV"], fotos: ["fotos/5-1.jpg", "fotos/5-2.jpg", "fotos/5-3.jpg"] },
-    { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo: 1 habitación, 1 baño, 2 camas", precio: 160000, huespedes: 3, referencia: false,
+    { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones y 2 baños, cama king", precio: 230000, huespedes: 6, referencia: false, rnt: "230745",
+      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina", "Lavadora", "Zona de trabajo", "TV"],
+      fotos: ["fotos/5-1.jpg", "fotos/5-2.jpg", "fotos/5-3.jpg", "fotos/5-4.jpg", "fotos/5-5.jpg", "fotos/5-6.jpg"] },
+    { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo: 1 habitación, 1 baño, 2 camas", precio: 160000, huespedes: 3, referencia: false, rnt: "230746",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina", "TV", "Secador de pelo"],
       fotos: ["fotos/5b-1.jpg", "fotos/5b-2.jpg", "fotos/5b-3.jpg", "fotos/5b-4.jpg", "fotos/5b-5.jpg"] },
-    { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones y jacuzzi", precio: 295000, huespedes: null,
-      amenidades: ["Jacuzzi", "Aire acondicionado", "Wifi", "Parqueadero", "Totalmente equipado"], fotos: ["fotos/6-1.jpg", "fotos/6-2.jpg", "fotos/6-3.jpg"] },
-    { id: "802", nombre: "Apartamento 802",  resumen: "Edificio Blue 75, para recuperación", precio: 295000, huespedes: null,
-      amenidades: ["Ascensor", "Cocina", "Espacio para acompañante"], fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg"] }
+    { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones, 2 baños y jacuzzi privado, 5 camas", precio: 295000, huespedes: 8, referencia: false, rnt: "230744",
+      amenidades: ["Jacuzzi privado", "Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "Balcón"],
+      fotos: ["fotos/6-1.jpg", "fotos/6-2.jpg", "fotos/6-3.jpg", "fotos/6-4.jpg", "fotos/6-5.jpg", "fotos/6-6.jpg"] },
+    { id: "802", nombre: "Apartamento 802",  resumen: "Edificio Blue 75, para recuperación: 2 habitaciones, 2 baños, piso alto con balcón", precio: 295000, huespedes: 4, referencia: false, rnt: "231138",
+      amenidades: ["Ascensor", "Habitación aparte para el acompañante", "Cama king", "Aire acondicionado en sala y habitaciones", "Cocina", "Lavadora", "Wifi", "Parqueadero gratis"],
+      fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg", "fotos/802-4.jpg", "fotos/802-5.jpg", "fotos/802-6.jpg"] }
   ]
 };
 
@@ -654,7 +657,9 @@ const firebaseConfig = {
     $$("[data-marca]").forEach(el => el.textContent = CONFIG.marca);
     $$("[data-desc]").forEach(el => el.textContent = CONFIG.descuentoDirecto);
     document.title = `${CONFIG.marca} — Apartamentos amoblados en el norte de Barranquilla`;
-    $("#pie-rnt").textContent = CONFIG.rnt ? `Registro Nacional de Turismo: ${CONFIG.rnt}` : "Registro Nacional de Turismo: pendiente";
+    const rnts = CONFIG.apartamentos.filter(a => a.rnt).map(a => `${a.id}: ${a.rnt}`);
+    $("#pie-rnt").textContent = CONFIG.rnt ? `Registro Nacional de Turismo: ${CONFIG.rnt}`
+      : rnts.length ? `Registro Nacional de Turismo (RNT) por apartamento: ${rnts.join(" · ")}` : "Registro Nacional de Turismo: pendiente";
     $("#pie-contacto").innerHTML = CONFIG.whatsapp
       ? `WhatsApp: <a href="${esc(waLink(textos.general()))}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp.replace(/\D/g, "").replace(/^(\d{2})(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4"))}</a>`
       : "WhatsApp: pendiente";
@@ -809,7 +814,7 @@ const firebaseConfig = {
     else if (BUSQ && libreEntre(id, BUSQ.ll, BUSQ.sa)) { V.ll = BUSQ.ll; V.sa = BUSQ.sa; }
     V.mes = (V.ll || HOY).slice(0, 7);
     $("#v-titulo").textContent = a.nombre;
-    $("#v-resumen").textContent = a.resumen + (a.huespedes ? `, hasta ${a.huespedes} huéspedes` : "") + `, desde ${cop(a.precio)} la noche`;
+    $("#v-resumen").textContent = a.resumen + (a.huespedes ? `, hasta ${a.huespedes} huéspedes` : "") + `, desde ${cop(a.precio)} la noche` + (a.rnt ? `. RNT ${a.rnt}` : "");
     const n = Math.max(1, Math.min(3, (a.fotos || []).length));
     const gal = $("#v-galeria");
     gal.className = "galeria" + (n === 1 ? " una" : "") + ((a.fotos || []).length ? "" : " vacia");
