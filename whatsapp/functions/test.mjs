@@ -1,0 +1,115 @@
+// Pruebas de la conversación sin Firebase ni WhatsApp: node test.mjs
+import assert from 'node:assert/strict';
+import { atender, leerFechas, leerHuespedes, intencion } from './bot.js';
+
+const HOY = '2026-12-15';
+const MS = Date.parse('2026-12-15T15:00:00Z');        // 10:00 a. m. en Bogotá
+const NOCHE = Date.parse('2026-12-16T03:30:00Z');     // 10:30 p. m. en Bogotá
+
+// Fechas
+assert.deepEqual(leerFechas('20 al 23 de diciembre', HOY), { llegada: '2026-12-20', salida: '2026-12-23' });
+assert.deepEqual(leerFechas('del 28 de diciembre al 2 de enero', HOY), { llegada: '2026-12-28', salida: '2027-01-02' });
+assert.deepEqual(leerFechas('30 al 3 de enero', HOY), { llegada: '2026-12-30', salida: '2027-01-03' });
+assert.deepEqual(leerFechas('15/01 al 18/01', HOY), { llegada: '2027-01-15', salida: '2027-01-18' });
+assert.deepEqual(leerFechas('llego mañana, 3 noches', HOY), { llegada: '2026-12-16', salida: '2026-12-19' });
+assert.deepEqual(leerFechas('el 5 de enero por una semana', HOY), { llegada: '2027-01-05', salida: '2027-01-12' });
+assert.deepEqual(leerFechas('quiero llegar el 20 de diciembre', HOY), { llegada: '2026-12-20' });
+assert.equal(leerFechas('hola buenas', HOY), null);
+assert.equal(leerHuespedes('somos 4'), 4);
+assert.equal(leerHuespedes('dos personas'), 2);
+assert.equal(leerHuespedes('en pareja'), 2);
+assert.equal(intencion('cuanto vale la noche'), 'pre');
+assert.equal(intencion('es para una empresa'), 'emp');
+assert.equal(intencion('me voy a hacer una lipo'), 'rec');
+assert.equal(intencion('quiero hablar con un asesor'), 'hum');
+
+const tel = '573001112233';
+let ses = null;
+const paso = (e, ms = MS, disp = null) => { const r = atender({ entrada: { tel, ...e }, sesion: ses, ahoraMs: ms, disp }); ses = r.sesion; return r; };
+const textoDe = r => r.respuestas.map(m => m.texto).join('\n---\n');
+
+// 1. Saludo: menú
+let r = paso({ texto: 'Hola', perfil: 'Laura Gómez' });
+assert.equal(r.respuestas[0].tipo, 'lista');
+assert.match(r.respuestas[0].texto, /Hola Laura/);
+assert.match(r.respuestas[0].texto, /10% menos/);
+
+// 2. Reservar con fechas y huéspedes
+r = paso({ opcion: 'res' });
+assert.match(textoDe(r), /Qué fechas/);
+r = paso({ texto: '20 al 23 de diciembre' });
+assert.match(textoDe(r), /3 noches/);
+r = paso({ opcion: 'h4' });
+assert.equal(r.respuestas[0].tipo, 'lista');
+const filas = r.respuestas[0].secciones[0].filas;
+assert.ok(filas.every(f => f.titulo.length <= 24 && f.desc.length <= 72), 'límites de WhatsApp');
+assert.ok(!filas.some(f => f.id === 'apto:5B'), 'el 5B recibe 3, no 4');
+assert.equal(filas[0].titulo, 'Apto 4 · $846.000');
+r = paso({ opcion: 'apto:6' });
+assert.match(textoDe(r), /Apartamento 6/);
+assert.match(textoDe(r), /\$861\.000/);
+r = paso({ texto: 'laura' });
+assert.match(textoDe(r), /nombre y apellido/);
+r = paso({ texto: 'laura gómez' });
+r = paso({ opcion: 'm2' });
+assert.ok(r.solicitud);
+assert.deepEqual({ ...r.solicitud }, { apto: '6', llegada: '2026-12-20', salida: '2026-12-23', noches: 3, huespedes: 4, nombre: 'Laura Gómez', telefono: '+573001112233', motivo: 'Turismo o visita familiar', precioNoche: 287000, totalEstimado: 861000, fuente: 'whatsapp', estado: 'nueva' });
+assert.match(textoDe(r), /link de pago/);
+
+// 3. Después de la solicitud se calla (lo atiende una persona) salvo "menú"
+r = paso({ texto: 'gracias!' });
+assert.equal(r.respuestas.length, 0);
+r = paso({ texto: 'menu' });
+assert.equal(r.respuestas[0].tipo, 'lista');
+
+// 4. Eco: la empresa escribe desde el celular y el asistente se calla
+ses = null;
+paso({ texto: 'hola' });
+r = paso({ eco: true, texto: 'Hola, ya te ayudo' });
+r = paso({ texto: 'cuánto vale?' });
+assert.equal(r.respuestas.length, 0);
+r = paso({ texto: 'cuánto vale?' }, MS + 13 * 3600000);   // pasó la pausa
+assert.match(textoDe(r), /Precios por noche/);
+
+// 5. Disponibilidad: ocupado se excluye
+ses = null;
+paso({ texto: 'hola' });
+paso({ texto: 'quiero reservar del 20 al 22 de diciembre' });
+r = paso({ texto: 'somos 2' }, MS, { '4': [['2026-12-19', '2026-12-21']], '5B': [], '5': [], '6': [], '4B': [], '802': [] });
+const ids = r.respuestas[0].secciones[0].filas.map(f => f.id);
+assert.ok(!ids.includes('apto:4') && ids.includes('apto:5B'));
+
+// 6. Fuera de horario: aviso en el saludo y al pedir persona
+ses = null;
+r = paso({ texto: 'buenas noches' }, NOCHE);
+assert.match(r.respuestas[0].texto, /fuera de horario/);
+r = paso({ opcion: 'hum' }, NOCHE);
+assert.match(textoDe(r), /primera hora/);
+assert.equal(r.lead.tipo, 'asesor');
+
+// 7. Recuperación: lleva directo al 802
+ses = null;
+paso({ texto: 'hola, me voy a operar y busco donde recuperarme' });
+r = paso({ opcion: 'rec_res' });
+r = paso({ texto: '10 de enero, 2 semanas' });
+r = paso({ opcion: 'h2' });
+const f7 = r.respuestas[0].secciones[0].filas;
+assert.equal(f7.length, 1); assert.equal(f7[0].id, 'apto:802');
+paso({ opcion: 'apto:802' });
+r = paso({ texto: 'Marta Ruiz' });
+assert.ok(r.solicitud); assert.equal(r.solicitud.motivo, 'Tratamiento médico'); assert.equal(r.solicitud.noches, 14);
+
+// 8. Empresas: pasa a persona con lead
+ses = null;
+paso({ texto: 'hola' });
+paso({ opcion: 'emp' });
+r = paso({ texto: 'Constructora X de Bogotá, venimos cada mes' });
+assert.equal(r.lead.tipo, 'empresa');
+
+// 9. Fechas en un solo mensaje desde el saludo
+ses = null;
+r = paso({ texto: 'Buenas, tienen disponible del 2 al 5 de enero para 3 personas?' });
+assert.equal(r.respuestas[0].tipo, 'lista');
+assert.match(r.respuestas[0].texto, /3 personas/);
+
+console.log('Todas las pruebas pasaron ✔');

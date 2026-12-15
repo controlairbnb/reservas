@@ -1,0 +1,335 @@
+/* =====================================================================
+   Country Suites · asistente de WhatsApp (la conversación)
+   Lógica pura: recibe el mensaje, la sesión del cliente y la disponibilidad,
+   y devuelve qué responder. No toca Firebase ni YCloud (eso va en index.js).
+   ===================================================================== */
+
+export const NEGOCIO = 'Country Suites';
+export const WEB = 'countrysuitesbaq.com';
+export const DESCUENTO = 10;                 // % menos que en Airbnb
+export const ABRE = 7 * 60, CIERRA = 21 * 60; // horario de atención de personas (hora de Colombia)
+export const PAUSA_H = 12;                   // horas que el asistente se calla cuando atiende una persona
+const OFF_MIN = -5 * 60;                     // Colombia, UTC-5 sin horario de verano
+
+/* Precio por noche reservando directo y lo que paga el huésped en Airbnb. Revisar una vez al mes. */
+export const APTOS = [
+  { id: '5B',  nombre: 'Apartaestudio 5B', hab: '1 habitación, 1 baño', huespedes: 3, precio: 161000, airbnb: 178950, edificio: 'Caridi', extra: 'apartaestudio ejecutivo' },
+  { id: '4',   nombre: 'Apartamento 4',    hab: '2 habitaciones, 2 baños', huespedes: 7, precio: 282000, airbnb: 313750, edificio: 'Caridi', extra: 'lavadora y secadora' },
+  { id: '5',   nombre: 'Apartamento 5',    hab: '3 habitaciones, 2 baños', huespedes: 6, precio: 286000, airbnb: 318750, edificio: 'Caridi', extra: 'amplio, cama king' },
+  { id: '6',   nombre: 'Apartamento 6',    hab: '3 habitaciones, 2 baños', huespedes: 8, precio: 287000, airbnb: 319750, edificio: 'Caridi', extra: 'jacuzzi privado y balcón' },
+  { id: '4B',  nombre: 'Apartamento 4B',   hab: '2 habitaciones, 2 baños', huespedes: 7, precio: 293000, airbnb: 325850, edificio: 'Caridi', extra: 'cocina equipada' },
+  { id: '802', nombre: 'Apartamento 802',  hab: '2 habitaciones, 2 baños', huespedes: 4, precio: 293000, airbnb: 325850, edificio: 'Blue 75', extra: 'ascensor, ideal para recuperación' },
+];
+
+/* ---------- utilidades ---------- */
+export const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CO').replace(/,/g, '.');
+export const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+export const ahoraBog = ms => { const d = new Date(ms + OFF_MIN * 60000); return { fecha: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
+export const sumarDias = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export const dias = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DSEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+export const fechaTxt = f => { const d = new Date(f + 'T12:00:00Z'); return `${DSEM[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
+export const enHorario = ms => { const { min } = ahoraBog(ms); return min >= ABRE && min < CIERRA; };
+const horarioTxt = 'de 7:00 a. m. a 9:00 p. m., todos los días';
+
+/* ---------- fechas en español ---------- */
+const MES_RX = '(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*';
+const MES_N = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12 };
+const NUM = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15 };
+
+function armar(hoy, d, m, y) {
+  if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12)) return null;
+  let yy = y ? (y < 100 ? 2000 + y : y) : Number(hoy.slice(0, 4));
+  let f = `${yy}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  if (Number.isNaN(Date.parse(f + 'T12:00:00Z')) || new Date(f + 'T12:00:00Z').getUTCDate() !== d) return null;
+  if (!y && f < hoy) f = `${yy + 1}${f.slice(4)}`;          // sin año y ya pasó: es el año siguiente
+  return f;
+}
+
+/* Devuelve { llegada, salida } o { llegada, noches } o null. */
+export function leerFechas(texto, hoy) {
+  const t = ' ' + norm(texto).replace(/(\d)\s*(?:º|°)/g, '$1') + ' ';
+  const hallados = [];                                       // [posición, fecha]
+  let m;
+  // "20 al 23 de diciembre" / "del 20 al 23 de dic": el primer día toma el mes del segundo
+  const rango = new RegExp(`(\\d{1,2})\\s*(?:al|a|hasta el|hasta|y el|-)\\s*(?:el\\s*)?(\\d{1,2})\\s*(?:de\\s+)?${MES_RX}(?:\\s*(?:de|del)?\\s*(\\d{4}))?`, 'g');
+  while ((m = rango.exec(t))) {
+    const mes = MES_N[m[3]], y = m[4] ? Number(m[4]) : 0;
+    const b = armar(hoy, Number(m[2]), mes, y);
+    let a = armar(hoy, Number(m[1]), mes, y);
+    if (a && b && a > b) a = armar(hoy, Number(m[1]), mes === 1 ? 12 : mes - 1, mes === 1 && y ? y - 1 : y);
+    if (a && b && a > b && !y) a = sumarDias(a, -365);       // diciembre a enero sin año
+    if (a && b) { hallados.push([m.index, a], [m.index + 1, b]); }
+  }
+  if (!hallados.length) {
+    const conMes = new RegExp(`(\\d{1,2})\\s*(?:de\\s+)?${MES_RX}(?:\\s*(?:de|del)?\\s*(\\d{4}))?`, 'g');
+    while ((m = conMes.exec(t))) { const f = armar(hoy, Number(m[1]), MES_N[m[2]], m[3] ? Number(m[3]) : 0); if (f) hallados.push([m.index, f]); }
+    const iso = /(20\d\d)-(\d{1,2})-(\d{1,2})/g;
+    while ((m = iso.exec(t))) { const f = armar(hoy, Number(m[3]), Number(m[2]), Number(m[1])); if (f) hallados.push([m.index, f]); }
+    const num = /(?<![\d-])(\d{1,2})\s*[/\-.]\s*(\d{1,2})(?:\s*[/\-.]\s*(\d{2,4}))?(?![\d-])/g;
+    while ((m = num.exec(t))) { if (t.slice(m.index - 3, m.index).match(/\d-$/)) continue; const f = armar(hoy, Number(m[1]), Number(m[2]), m[3] ? Number(m[3]) : 0); if (f) hallados.push([m.index, f]); }
+    const rel = [[/pasado manana/g, 2], [/(?<!pasado )manana/g, 1], [/\bhoy\b|esta noche/g, 0]];
+    for (const [rx, n] of rel) while ((m = rx.exec(t))) hallados.push([m.index, sumarDias(hoy, n)]);
+  }
+  hallados.sort((x, y) => x[0] - y[0]);
+  const fechas = [...new Set(hallados.map(h => h[1]))];
+  let noches = 0;
+  const mn = t.match(/(\d{1,3}|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince)\s*noches?/);
+  if (mn) noches = /^\d+$/.test(mn[1]) ? Number(mn[1]) : NUM[mn[1]];
+  else if (/una semana|1 semana/.test(t)) noches = 7;
+  else if (/dos semanas|2 semanas/.test(t)) noches = 14;
+  else if (/un mes|1 mes/.test(t)) noches = 30;
+  if (fechas.length >= 2 && fechas[1] > fechas[0]) return { llegada: fechas[0], salida: fechas[1] };
+  if (fechas.length >= 1 && noches) return { llegada: fechas[0], salida: sumarDias(fechas[0], noches) };
+  if (fechas.length === 1) return { llegada: fechas[0] };
+  return null;
+}
+
+export function leerHuespedes(texto) {
+  const t = norm(texto);
+  const PAL = '(\\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)';
+  const val = x => /^\d+$/.test(x) ? Number(x) : NUM[x];
+  let m = t.match(new RegExp(PAL + '\\s*(?:personas?|huespedes?|adultos?|pax|nos quedamos)'))
+    || t.match(new RegExp('somos\\s+' + PAL)) || t.match(new RegExp('para\\s+' + PAL + '\\s*(?:$|personas?|huespedes?|adultos?)'));
+  if (m && val(m[1]) >= 1 && val(m[1]) <= 20) return val(m[1]);
+  m = t.match(/^(\d{1,2})$/) || t.match(new RegExp('^' + PAL + '$'));
+  if (m && val(m[1]) >= 1 && val(m[1]) <= 20) return val(m[1]);
+  if (/sol[oa]\b|una persona|yo nada mas/.test(t)) return 1;
+  if (/pareja/.test(t)) return 2;
+  return 0;
+}
+
+/* ---------- disponibilidad (noches ocupadas [inicio, fin) por apartamento) ---------- */
+export function estado(disp, apto, llegada, salida) {
+  const r = disp && disp[apto];
+  if (!r) return 'consultar';
+  for (const [a, b] of r) if (a < salida && llegada < b) return 'ocupado';
+  return 'libre';
+}
+
+/* ---------- mensajes ---------- */
+const menu = (texto) => ({
+  tipo: 'lista', texto, boton: 'Ver opciones',
+  secciones: [{ titulo: NEGOCIO, filas: [
+    { id: 'res', titulo: 'Reservar fechas', desc: 'Mira qué está libre y cuánto sale' },
+    { id: 'pre', titulo: 'Precios', desc: `${DESCUENTO}% menos que en Airbnb` },
+    { id: 'emp', titulo: 'Empresas y convenios', desc: 'Pagan solo las noches que usan, con factura' },
+    { id: 'rec', titulo: 'Recuperación de cirugía', desc: 'Apartamento 802 con ascensor' },
+    { id: 'ubi', titulo: 'Ubicación y llegada', desc: 'Norte de Barranquilla' },
+    { id: 'hum', titulo: 'Hablar con una persona', desc: horarioTxt },
+  ] }],
+});
+const txt = texto => ({ tipo: 'texto', texto });
+const botones = (texto, bs) => ({ tipo: 'botones', texto, botones: bs.map(([id, titulo]) => ({ id, titulo })) });
+
+const PRECIOS = () => `💰 *Precios por noche reservando directo* (${DESCUENTO}% menos que en Airbnb):\n\n`
+  + APTOS.map(a => `• *${a.nombre}* (${a.hab}, hasta ${a.huespedes}): *${money(a.precio)}* — en Airbnb ${money(a.airbnb)}`).join('\n')
+  + `\n\nFotos y detalles: ${WEB}`;
+
+const EMPRESAS = '🏢 *Convenio para empresas*\nTu equipo llega a cualquier apartamento libre del edificio Caridi y la empresa paga *solo las noches que usa*, más IVA, con *factura a nombre de la empresa*. Un solo contacto para reservar, incluso de un día para otro.\n\nCuéntanos en un solo mensaje: *nombre de la empresa*, *ciudad desde donde viajan* y *cada cuánto vienen* a Barranquilla, y una persona te arma el convenio.';
+const RECUP = '🩺 *Recuperación después de una cirugía*\nTenemos el *Apartamento 802* del edificio Blue 75:\n• Edificio con *ascensor*\n• Habitación aparte para tu *acompañante*\n• Cama king y aire acondicionado en sala y habitaciones\n• Cocina para preparar la dieta que te indique tu médico\n\n' + `Precio directo: *${money(293000)}* la noche (en Airbnb ${money(325850)}). Para estadías largas te cotizamos por semanas, con fechas flexibles por si tu salida se mueve.`;
+const UBI = '📍 Estamos en el *norte de Barranquilla*: los apartamentos 4, 4B, 5, 5B y 6 en el edificio Caridi, y el 802 en el edificio Blue 75.\n\nLa dirección exacta y las indicaciones de ingreso te las enviamos cuando la reserva queda confirmada.';
+
+/* ---------- interpretar texto libre ---------- */
+export function intencion(texto) {
+  const t = norm(texto);
+  if (!t) return '';
+  if (/^(menu|inicio|opciones|volver|0)$/.test(t)) return 'menu';
+  if (/asesor|persona|humano|alguien|hablar con|llamar|llamada|agente/.test(t)) return 'hum';
+  if (/empresa|convenio|corporativ|factura|nit\b|equipo de trabajo|trabajadores|colaboradores/.test(t)) return 'emp';
+  if (/cirug|recuper|clinica|postoperator|operaci|procedimiento|\b802\b|ascensor|lipo|mamoplast|abdominoplast/.test(t)) return 'rec';
+  if (/precio|cuanto|valor|tarifa|cuesta|cobran|costo/.test(t)) return 'pre';
+  if (/donde|ubicad|direccion|ubicacion|barrio|sector|como llego|llegar/.test(t)) return 'ubi';
+  if (/reserv|disponib|libre|fecha|\d+\s*noches?|hospedar|quedar|alojamiento|apartamento|apto|estadia/.test(t)) return 'res';
+  return '';
+}
+const SALUDO = /^(hola|buen[oa]s?|buenas (tardes|noches|dias)|saludos|hey|hi|hello|info|informacion|que tal)\b/;
+
+/* =====================================================================
+   atender: la conversación
+   entrada: { tel, texto, opcion, perfil, eco }
+   sesion: lo que se guardó del cliente (o null)
+   Devuelve { respuestas, sesion, solicitud?, lead? }
+   ===================================================================== */
+export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) {
+  const s = sesion ? { ...sesion } : { paso: 'nuevo' };
+  const hoy = ahoraBog(ahoraMs).fecha;
+  const out = [];
+  const fin = (extra = {}) => ({ respuestas: out, sesion: { ...s, actualizado: ahoraMs }, ...extra });
+
+  /* La empresa contestó desde el celular: el asistente se calla con este cliente. */
+  if (entrada.eco) { s.pausaHasta = ahoraMs + PAUSA_H * 3600000; s.paso = 'persona'; return fin(); }
+
+  const texto = String(entrada.texto || '').trim();
+  const op = String(entrada.opcion || '');
+  const t = norm(texto);
+
+  /* Atendiendo una persona: silencio, salvo que el cliente pida el menú. */
+  if (s.pausaHasta && ahoraMs < s.pausaHasta && !/^(menu|inicio)$/.test(t) && op !== 'menu') return fin();
+  if (s.pausaHasta && ahoraMs >= s.pausaHasta) { delete s.pausaHasta; s.paso = 'menu'; }
+  if (/^(menu|inicio)$/.test(t)) { delete s.pausaHasta; }
+
+  const nombreCorto = String(entrada.perfil || s.perfil || '').split(/\s+/)[0].replace(/[^\p{L}]/gu, '');
+  if (entrada.perfil) s.perfil = entrada.perfil;
+
+  const irMenu = (pre) => { s.paso = 'menu'; out.push(menu(pre || '¿En qué más te ayudo? 👇')); return fin(); };
+  const aPersona = (motivo) => {
+    const dentro = enHorario(ahoraMs);
+    out.push(txt(dentro
+      ? `Listo 🙌 Ya le aviso a una persona del equipo y te escribe por aquí en unos minutos.${motivo ? '' : ''}`
+      : `Listo 🙌 Le dejo tu mensaje al equipo. Ahora estamos fuera de horario (atendemos ${horarioTxt}); te escriben a primera hora.`));
+    s.paso = 'persona'; s.pausaHasta = ahoraMs + PAUSA_H * 3600000;
+    return fin({ lead: { tipo: motivo || 'asesor', tel: entrada.tel, nombre: entrada.perfil || '', texto } });
+  };
+  const pedirFechas = (pre) => {
+    s.paso = 'fechas'; delete s.llegada; delete s.salida;
+    out.push(txt((pre ? pre + '\n\n' : '') + '📅 ¿Qué fechas necesitas? Escríbeme la *llegada* y la *salida*, por ejemplo:\n• _20 al 23 de diciembre_\n• _15/01 al 18/01_\n• _llego mañana, 3 noches_'));
+    return fin();
+  };
+  const pedirHuespedes = () => {
+    s.paso = 'huespedes';
+    out.push(botones(`Perfecto: del *${fechaTxt(s.llegada)}* al *${fechaTxt(s.salida)}* (${dias(s.llegada, s.salida)} ${dias(s.llegada, s.salida) === 1 ? 'noche' : 'noches'}).\n\n👥 ¿Cuántas personas se quedan?`, [['h2', '1 o 2 personas'], ['h4', '3 o 4 personas'], ['h8', '5 o más']]));
+    return fin();
+  };
+  const ofrecer = () => {
+    const n = dias(s.llegada, s.salida);
+    let lista = APTOS.filter(a => a.huespedes >= (s.huespedes || 1));
+    if (s.soloApto) lista = lista.filter(a => a.id === s.soloApto);
+    const conEstado = lista.map(a => ({ ...a, est: estado(disp, a.id, s.llegada, s.salida) }));
+    const sirven = conEstado.filter(a => a.est !== 'ocupado');
+    if (!lista.length) { out.push(txt(`Para ${s.huespedes} personas te armamos una opción con dos apartamentos. Te paso con una persona del equipo para cotizarlo.`)); return aPersona('grupo'); }
+    if (!sirven.length) {
+      s.paso = 'fechas';
+      out.push(botones(`😕 Para esas fechas ya no tenemos ${s.soloApto ? 'el ' + lista[0].nombre : 'apartamentos'} libres para ${s.huespedes} ${s.huespedes === 1 ? 'persona' : 'personas'}.\n\n¿Quieres probar con otras fechas o que te ayude una persona?`, [['res', 'Otras fechas'], ['hum', 'Hablar con persona']]));
+      return fin();
+    }
+    s.paso = 'apto';
+    const algunoSinDato = sirven.some(a => a.est === 'consultar');
+    out.push({
+      tipo: 'lista',
+      texto: `Estas son las opciones para *${s.huespedes} ${s.huespedes === 1 ? 'persona' : 'personas'}*, del ${fechaTxt(s.llegada)} al ${fechaTxt(s.salida)} (*${n} ${n === 1 ? 'noche' : 'noches'}*). Precio total reservando directo:${algunoSinDato ? '\n\n_La disponibilidad final te la confirma una persona antes del pago._' : ''}`,
+      boton: 'Ver apartamentos',
+      secciones: [{ titulo: 'Total por la estadía', filas: sirven.slice(0, 9).map(a => ({
+        id: 'apto:' + a.id,
+        titulo: `${a.id === '5B' ? 'Estudio 5B' : 'Apto ' + a.id} · ${money(a.precio * n)}`.slice(0, 24),
+        desc: `${a.hab}, hasta ${a.huespedes}. En Airbnb ${money(a.airbnb * n)}`.slice(0, 72),
+      })) }],
+    });
+    out.push(txt(`Fotos de cada uno: ${WEB}`));
+    return fin();
+  };
+
+  /* Respuestas a botones y listas */
+  if (op === 'menu') return irMenu();
+  if (op === 'pre' || op === 'emp' || op === 'rec' || op === 'ubi' || op === 'hum' || op === 'res' || op === 'rec_res') {
+    if (op === 'pre') { out.push(txt(PRECIOS())); out.push(botones('¿Te ayudo a mirar fechas?', [['res', 'Reservar fechas'], ['menu', 'Ver menú']])); s.paso = 'menu'; return fin(); }
+    if (op === 'emp') { s.paso = 'empresa'; out.push(txt(EMPRESAS)); return fin(); }
+    if (op === 'rec') { s.paso = 'menu'; out.push(botones(RECUP, [['rec_res', 'Ver mis fechas'], ['hum', 'Hablar con persona']])); return fin(); }
+    if (op === 'ubi') { s.paso = 'menu'; out.push(botones(UBI, [['res', 'Reservar fechas'], ['menu', 'Ver menú']])); return fin(); }
+    if (op === 'hum') return aPersona('asesor');
+    if (op === 'rec_res') { s.soloApto = '802'; s.motivo = 'Tratamiento médico'; return pedirFechas(); }
+    delete s.soloApto; return pedirFechas();
+  }
+  if (/^h[248]$/.test(op) && s.paso === 'huespedes') { s.huespedes = { h2: 2, h4: 4, h8: 5 }[op]; return ofrecer(); }
+  if (op.startsWith('apto:') && s.llegada && s.salida) {
+    const a = APTOS.find(x => x.id === op.slice(5));
+    if (!a) return irMenu();
+    s.apto = a.id; s.paso = 'nombre';
+    const n = dias(s.llegada, s.salida);
+    out.push(txt(`Buena elección: *${a.nombre}* (${a.hab}${a.extra ? ', ' + a.extra : ''}).\nDel ${fechaTxt(s.llegada)} al ${fechaTxt(s.salida)}, ${n} ${n === 1 ? 'noche' : 'noches'}: *${money(a.precio * n)}* (en Airbnb ${money(a.airbnb * n)}).\n\n✍️ ¿A nombre de quién hacemos la reserva? Escríbeme *nombre y apellido*.`));
+    return fin();
+  }
+  if (/^m[123]$/.test(op) && s.paso === 'motivo') {
+    s.motivo = { m1: 'Trabajo', m2: 'Turismo o visita familiar', m3: 'Tratamiento médico' }[op];
+    return cerrarSolicitud();
+  }
+
+  /* Texto libre según el paso en que va */
+  if (s.paso === 'fechas' && texto) {
+    const f = leerFechas(texto, hoy);
+    if (f && f.llegada && f.salida) {
+      if (f.llegada < hoy) return pedirFechas('Esa fecha de llegada ya pasó.');
+      if (dias(f.llegada, f.salida) > 120) { out.push(txt('Para estadías de más de 4 meses te cotiza una persona del equipo.')); return aPersona('larga'); }
+      s.llegada = f.llegada; s.salida = f.salida;
+      if (s.huespedes) return ofrecer();
+      return pedirHuespedes();
+    }
+    if (f && f.llegada) { s.llegada = f.llegada; s.paso = 'salida'; out.push(txt(`Llegada el *${fechaTxt(f.llegada)}* ✅ ¿Y la *salida*? (o cuántas noches)`)); return fin(); }
+    const i = intencion(texto);
+    if (i && i !== 'res') return atender({ entrada: { ...entrada, texto: '', opcion: i }, sesion: s, ahoraMs, disp });
+    out.push(txt('No logré leer las fechas 🙈 Escríbelas así: _20 al 23 de diciembre_ o _15/01 al 18/01_.'));
+    return fin();
+  }
+  if (s.paso === 'salida' && texto) {
+    const f = leerFechas(texto, hoy);
+    const nm = norm(texto).match(/^(\d{1,3})$/);
+    let salida = f && (f.salida || (f.llegada > s.llegada ? f.llegada : null));
+    if (!salida && f && f.noches) salida = sumarDias(s.llegada, f.noches);
+    if (!salida && nm) salida = sumarDias(s.llegada, Number(nm[1]));
+    if (!salida) { const g = leerFechas('del ' + fechaTxt(s.llegada).split(' ').slice(1).join(' ') + ' ' + texto, hoy); if (g && g.salida) salida = g.salida; }
+    if (salida && salida > s.llegada) { s.salida = salida; return s.huespedes ? ofrecer() : pedirHuespedes(); }
+    out.push(txt('¿Qué día sales? Escríbelo así: _23 de diciembre_, o dime cuántas noches (por ejemplo _3 noches_).'));
+    return fin();
+  }
+  if (s.paso === 'huespedes' && texto) {
+    const h = leerHuespedes(texto);
+    if (h) { s.huespedes = h; return ofrecer(); }
+    out.push(botones('¿Cuántas personas se quedan?', [['h2', '1 o 2 personas'], ['h4', '3 o 4 personas'], ['h8', '5 o más']]));
+    return fin();
+  }
+  if (s.paso === 'nombre' && texto) {
+    const limpio = texto.replace(/[^\p{L}\s'.-]/gu, ' ').replace(/\s+/g, ' ').trim();
+    if (limpio.split(' ').length < 2 || limpio.length < 5 || limpio.length > 80) { out.push(txt('Escríbeme *nombre y apellido*, por favor, para dejar la reserva a nombre de quien llega.')); return fin(); }
+    s.nombre = limpio.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    if (s.motivo) return cerrarSolicitud();
+    s.paso = 'motivo';
+    out.push(botones(`Gracias, ${s.nombre.split(' ')[0]}. ¿Cuál es el motivo del viaje?`, [['m1', 'Trabajo'], ['m2', 'Turismo o familia'], ['m3', 'Tratamiento médico']]));
+    return fin();
+  }
+  if (s.paso === 'empresa' && texto) {
+    out.push(txt('¡Gracias! 🙌 Con eso te armamos el convenio.'));
+    return aPersona('empresa');
+  }
+
+  /* Texto suelto: intención, fechas directas o saludo */
+  const soloSaludo = SALUDO.test(t) && t.split(' ').length <= 4;
+  const i = soloSaludo ? '' : intencion(texto);
+  if (i === 'menu') return irMenu('Este es el menú 👇');
+  const f = texto ? leerFechas(texto, hoy) : null;
+  if (f && f.llegada && f.salida && f.llegada >= hoy) {
+    s.llegada = f.llegada; s.salida = f.salida; delete s.soloApto;
+    const h = leerHuespedes(texto);
+    if (h) { s.huespedes = h; return ofrecer(); }
+    return pedirHuespedes();
+  }
+  if (i) return atender({ entrada: { ...entrada, texto: '', opcion: i }, sesion: s, ahoraMs, disp });
+
+  if (s.paso === 'nuevo' || SALUDO.test(t) || !s.paso || s.paso === 'menu' || s.paso === 'persona') {
+    const primera = s.paso === 'nuevo';
+    s.paso = 'menu';
+    const fuera = enHorario(ahoraMs) ? '' : `\n\n🌙 Ahora el equipo está fuera de horario (${horarioTxt}), pero yo te ayudo con fechas, precios y tu solicitud de reserva.`;
+    out.push(menu(primera
+      ? `¡Hola${nombreCorto ? ' ' + nombreCorto : ''}! 👋 Soy el asistente virtual de *${NEGOCIO}*: 6 apartamentos amoblados en el norte de Barranquilla. Reservando directo pagas *${DESCUENTO}% menos que en Airbnb*.${fuera}\n\n¿En qué te ayudo? 👇`
+      : `¡Hola${nombreCorto ? ' ' + nombreCorto : ''}! 👋 ¿En qué te ayudo? 👇${fuera}`));
+    return fin();
+  }
+  return irMenu('No te entendí bien 🙈 Elige una opción del menú 👇');
+
+  function cerrarSolicitud() {
+    const a = APTOS.find(x => x.id === s.apto);
+    const n = dias(s.llegada, s.salida);
+    const solicitud = {
+      apto: a.id, llegada: s.llegada, salida: s.salida, noches: n, huespedes: Math.min(12, Math.max(1, s.huespedes || 1)),
+      nombre: s.nombre, telefono: '+' + String(entrada.tel).replace(/\D/g, ''), motivo: (s.motivo || 'Otro').slice(0, 40),
+      precioNoche: a.precio, totalEstimado: a.precio * n, fuente: 'whatsapp', estado: 'nueva',
+    };
+    out.push(txt(`✅ *¡Listo, ${s.nombre.split(' ')[0]}! Tu solicitud quedó registrada.*\n\n🏠 ${a.nombre} (${a.edificio})\n📅 ${fechaTxt(s.llegada)} → ${fechaTxt(s.salida)} (${n} ${n === 1 ? 'noche' : 'noches'})\n👥 ${solicitud.huespedes} ${solicitud.huespedes === 1 ? 'persona' : 'personas'}\n💰 Total: *${money(a.precio * n)}* (en Airbnb ${money(a.airbnb * n)})\n\n`
+      + (enHorario(ahoraMs)
+        ? 'Una persona del equipo revisa que las fechas sigan libres y te envía por aquí el *link de pago* (tarjeta, PSE o Nequi) o los datos para transferencia. La reserva queda en firme cuando recibimos el pago.'
+        : `Ahora estamos fuera de horario (${horarioTxt}). A primera hora una persona revisa las fechas y te envía el *link de pago*. La reserva queda en firme cuando recibimos el pago.`)));
+    s.paso = 'persona'; s.pausaHasta = ahoraMs + PAUSA_H * 3600000;
+    ['apto', 'llegada', 'salida', 'huespedes', 'soloApto', 'motivo'].forEach(k => delete s[k]);
+    return fin({ solicitud });
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "countrysuites",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", "test.mjs", ".git", "*.log"]
+    }
+  ]
+}
