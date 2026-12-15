@@ -160,6 +160,9 @@ h2.grande { font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.04; font-wei
 .precio { line-height: 1.15; }
 .precio b { font-size: 21px; font-weight: 750; color: var(--noche); }
 .precio small { display: block; color: var(--gris); font-size: 13.5px; }
+.precio s { display: block; color: var(--gris); font-size: 14px; text-decoration-thickness: 1.5px; }
+.resumen-sel s { color: var(--gris); font-size: 14px; margin-left: 6px; }
+.resumen-sel small.ahorro { color: var(--mar-osc); font-weight: 650; font-size: 14.5px; }
 
 /* Cómo reservar */
 .pasos-sec { background: var(--fondo-2); }
@@ -522,7 +525,7 @@ dialog.ventana::backdrop { background: rgba(4, 30, 28, 0.62); }
 const CONFIG = {
   marca: "Country Suites",
   // Número de WhatsApp con indicativo, solo dígitos. Ej: "573001234567".
-  whatsapp: "573189869217",
+  whatsapp: "573008208980",
   // Número del Registro Nacional de Turismo. Se muestra en el pie de página.
   rnt: "",
   // Cuánto más barato es reservar directo frente a las plataformas (para los textos).
@@ -540,24 +543,25 @@ const CONFIG = {
   // Archivo de disponibilidad que genera la tarea automática de GitHub.
   disponibilidadUrl: "disponibilidad.json",
   // Apartamentos. "precio" = precio por noche reservando directo (desde).
+  // "precioAirbnb" = lo que paga el huésped por noche en Airbnb (se muestra tachado). Revisarlo una vez al mes.
   // "fotos" = rutas de imágenes, ej. ["fotos/6-1.jpg", "fotos/6-2.jpg"].
   apartamentos: [
-    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones y 2 baños, 4 camas", precio: 288000, huespedes: 7, referencia: false, rnt: "303208",
+    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones y 2 baños, 4 camas", precio: 288000, precioAirbnb: 313750, huespedes: 7, referencia: false, rnt: "303208",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora y secadora", "Zona de trabajo", "TV"],
       fotos: ["fotos/4-1.jpg", "fotos/4-2.jpg", "fotos/4-3.jpg", "fotos/4-4.jpg", "fotos/4-5.jpg"] },
-    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones y 2 baños, 4 camas", precio: 299000, huespedes: 7, referencia: false, rnt: "303210",
+    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones y 2 baños, 4 camas", precio: 299000, precioAirbnb: 325850, huespedes: 7, referencia: false, rnt: "303210",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "TV"],
       fotos: ["fotos/4b-1.jpg", "fotos/4b-2.jpg", "fotos/4b-3.jpg", "fotos/4b-4.jpg", "fotos/4b-5.jpg"] },
-    { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones y 2 baños, cama king", precio: 293000, huespedes: 6, referencia: false, rnt: "230745",
+    { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones y 2 baños, cama king", precio: 293000, precioAirbnb: 318750, huespedes: 6, referencia: false, rnt: "230745",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina", "Lavadora", "Zona de trabajo", "TV"],
       fotos: ["fotos/5-1.jpg", "fotos/5-2.jpg", "fotos/5-3.jpg", "fotos/5-4.jpg", "fotos/5-5.jpg", "fotos/5-6.jpg"] },
-    { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo: 1 habitación, 1 baño, 2 camas", precio: 164000, huespedes: 3, referencia: false, rnt: "230746",
+    { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo: 1 habitación, 1 baño, 2 camas", precio: 164000, precioAirbnb: 178950, huespedes: 3, referencia: false, rnt: "230746",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina", "TV", "Secador de pelo"],
       fotos: ["fotos/5b-1.jpg", "fotos/5b-2.jpg", "fotos/5b-3.jpg", "fotos/5b-4.jpg", "fotos/5b-5.jpg"] },
-    { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones, 2 baños y jacuzzi privado, 5 camas", precio: 294000, huespedes: 8, referencia: false, rnt: "230744",
+    { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones, 2 baños y jacuzzi privado, 5 camas", precio: 294000, precioAirbnb: 319750, huespedes: 8, referencia: false, rnt: "230744",
       amenidades: ["Jacuzzi privado", "Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "Balcón"],
       fotos: ["fotos/6-1.jpg", "fotos/6-2.jpg", "fotos/6-3.jpg", "fotos/6-4.jpg", "fotos/6-5.jpg", "fotos/6-6.jpg"] },
-    { id: "802", nombre: "Apartamento 802",  resumen: "Edificio Blue 75, para recuperación: 2 habitaciones, 2 baños, piso alto con balcón", precio: 299000, huespedes: 4, referencia: false, rnt: "231138",
+    { id: "802", nombre: "Apartamento 802",  resumen: "Edificio Blue 75, para recuperación: 2 habitaciones, 2 baños, piso alto con balcón", precio: 299000, precioAirbnb: 325850, huespedes: 4, referencia: false, rnt: "231138",
       amenidades: ["Ascensor", "Habitación aparte para el acompañante", "Cama king", "Aire acondicionado en sala y habitaciones", "Cocina", "Lavadora", "Wifi", "Parqueadero gratis"],
       fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg", "fotos/802-4.jpg", "fotos/802-5.jpg", "fotos/802-6.jpg"] }
   ]
@@ -762,7 +766,7 @@ const firebaseConfig = {
         <p class="resumen">${esc(a.resumen + cap)}</p>
         ${a.amenidades.length ? `<ul class="amenidades">${a.amenidades.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         <div class="pie">
-          <div class="precio"><b class="num">${cop(a.precio)}</b><small>por noche, desde</small></div>
+          <div class="precio">${a.precioAirbnb ? `<s class="num">${cop(a.precioAirbnb)} en Airbnb</s>` : ""}<b class="num">${cop(a.precio)}</b><small>por noche, reservando aquí</small></div>
           <button class="btn btn-linea" type="button" data-abrir="${esc(a.id)}">Ver fechas</button>
         </div>
       </article>`;
@@ -814,7 +818,7 @@ const firebaseConfig = {
     else if (BUSQ && libreEntre(id, BUSQ.ll, BUSQ.sa)) { V.ll = BUSQ.ll; V.sa = BUSQ.sa; }
     V.mes = (V.ll || HOY).slice(0, 7);
     $("#v-titulo").textContent = a.nombre;
-    $("#v-resumen").textContent = a.resumen + (a.huespedes ? `, hasta ${a.huespedes} huéspedes` : "") + `, desde ${cop(a.precio)} la noche` + (a.rnt ? `. RNT ${a.rnt}` : "");
+    $("#v-resumen").textContent = a.resumen + (a.huespedes ? `, hasta ${a.huespedes} huéspedes` : "") + `, desde ${cop(a.precio)} la noche` + (a.precioAirbnb ? ` (en Airbnb ${cop(a.precioAirbnb)})` : "") + (a.rnt ? `. RNT ${a.rnt}` : "");
     const n = Math.max(1, Math.min(3, (a.fotos || []).length));
     const gal = $("#v-galeria");
     gal.className = "galeria" + (n === 1 ? " una" : "") + ((a.fotos || []).length ? "" : " vacia");
@@ -904,7 +908,8 @@ const firebaseConfig = {
     const n = dias(V.ll, V.sa);
     box.className = "resumen-sel";
     box.innerHTML = `<b>${esc(cap(largo(V.ll)))}</b> a <b>${esc(largo(V.sa))}</b>, ${n} ${n === 1 ? "noche" : "noches"}.<br>
-      Total estimado: <b class="num">${cop(n * a.precio)}</b>
+      Total estimado: <b class="num">${cop(n * a.precio)}</b>${a.precioAirbnb ? ` <s class="num">${cop(n * a.precioAirbnb)} en Airbnb</s>` : ""}
+      ${a.precioAirbnb ? `<small class="ahorro">Te ahorras ${cop(n * (a.precioAirbnb - a.precio))} reservando aquí.</small>` : ""}
       <small>El valor final te lo confirmamos por WhatsApp; puede variar en fines de semana y eventos.</small>`;
   }
 
