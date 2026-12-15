@@ -542,10 +542,12 @@ const CONFIG = {
   // Apartamentos. "precio" = precio por noche reservando directo (desde).
   // "fotos" = rutas de imágenes, ej. ["fotos/6-1.jpg", "fotos/6-2.jpg"].
   apartamentos: [
-    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones",          precio: 255000, huespedes: null,
-      amenidades: ["Aire acondicionado", "Parqueadero", "TV", "Agua caliente"], fotos: ["fotos/4-1.jpg", "fotos/4-2.jpg", "fotos/4-3.jpg"] },
-    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones",          precio: 255000, huespedes: null,
-      amenidades: ["Aire acondicionado", "Parqueadero", "TV", "Agua caliente"], fotos: ["fotos/4b-1.jpg", "fotos/4b-2.jpg", "fotos/4b-3.jpg"] },
+    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones y 2 baños, 4 camas", precio: 255000, huespedes: 7, referencia: false,
+      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora y secadora", "Zona de trabajo", "TV"],
+      fotos: ["fotos/4-1.jpg", "fotos/4-2.jpg", "fotos/4-3.jpg", "fotos/4-4.jpg", "fotos/4-5.jpg"] },
+    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones y 2 baños, 4 camas", precio: 255000, huespedes: 7, referencia: false,
+      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "TV"],
+      fotos: ["fotos/4b-1.jpg", "fotos/4b-2.jpg", "fotos/4b-3.jpg", "fotos/4b-4.jpg", "fotos/4b-5.jpg"] },
     { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones",  precio: 230000, huespedes: null,
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero", "TV"], fotos: ["fotos/5-1.jpg", "fotos/5-2.jpg", "fotos/5-3.jpg"] },
     { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo", precio: 160000, huespedes: null,
@@ -720,9 +722,11 @@ const firebaseConfig = {
 
   /* ---------- Tarjetas ---------- */
   let BUSQ = null; // { ll, sa, huespedes }
+  // Cada apartamento puede decir si sus fotos ya son reales (referencia: false); si no, manda la opción general.
+  const esRef = a => (typeof a.referencia === "boolean" ? a.referencia : CONFIG.fotosDeReferencia);
   function fotoHTML(a, i) {
     const src = a.fotos && a.fotos[i];
-    const ref = CONFIG.fotosDeReferencia && i === 0 ? `<span class="ref">Foto de referencia</span>` : "";
+    const ref = esRef(a) && i === 0 ? `<span class="ref">Foto de referencia</span>` : "";
     if (src) return `<div class="foto"><img src="${esc(src)}" alt="${esc(a.nombre)}, foto ${i + 1}" loading="lazy">${ref}</div>`;
     return `<div class="foto"><div class="foto-vacia"><b>${esc(a.id)}</b><span>Foto del apartamento</span></div></div>`;
   }
@@ -737,7 +741,7 @@ const firebaseConfig = {
       const fotos = a.fotos || [];
       let foto;
       if (fotos.length) {
-        const ref = CONFIG.fotosDeReferencia ? `<span class="ref">Foto de referencia</span>` : "";
+        const ref = esRef(a) ? `<span class="ref">Foto de referencia</span>` : "";
         const varias = fotos.length > 1;
         foto = `<div class="carrusel">${sello}
           <div class="pista">${fotos.map((src, i) => `<img src="${esc(src)}" alt="${esc(a.nombre)}, foto ${i + 1}" loading="lazy" data-abrir="${esc(a.id)}">`).join("")}</div>
