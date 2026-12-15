@@ -349,7 +349,7 @@ dialog.ventana::backdrop { background: rgba(8, 30, 29, 0.62); }
     <div class="envoltura">
       <div class="portada-texto">
         <h1 id="titulo-portada">Apartamentos en el norte de Barranquilla, reservando directo.</h1>
-        <p class="bajada">Seis apartamentos amoblados, desde apartaestudios hasta tres habitaciones. Reservas aquí, te confirmamos por WhatsApp y pagas <span data-desc>8</span>% menos que en las plataformas de reserva.</p>
+        <p class="bajada">Seis apartamentos amoblados, desde apartaestudios hasta tres habitaciones. Reservas aquí, te confirmamos por WhatsApp y pagas <span data-desc>10</span>% menos que en las plataformas de reserva.</p>
       </div>
       <form class="buscador" id="buscador" novalidate>
           <label>Llegada<input type="date" id="b-llegada" required></label>
@@ -536,7 +536,7 @@ const CONFIG = {
   // Número del Registro Nacional de Turismo. Se muestra en el pie de página.
   rnt: "",
   // Cuánto más barato es reservar directo frente a las plataformas (para los textos).
-  descuentoDirecto: 8,
+  descuentoDirecto: 10,
   // true mientras las fotos sean de referencia (muestra la etiqueta "Foto de referencia").
   // Pásalo a false cuando estén las fotos reales de los apartamentos.
   fotosDeReferencia: false,
@@ -553,22 +553,22 @@ const CONFIG = {
   // "precioAirbnb" = lo que paga el huésped por noche en Airbnb (se muestra tachado). Revisarlo una vez al mes.
   // "fotos" = rutas de imágenes, ej. ["fotos/6-1.jpg", "fotos/6-2.jpg"].
   apartamentos: [
-    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones y 2 baños, 4 camas", precio: 288000, precioAirbnb: 313750, huespedes: 7, referencia: false, rnt: "303208",
+    { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones y 2 baños, 4 camas", precio: 282000, precioAirbnb: 313750, huespedes: 7, referencia: false, rnt: "303208",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora y secadora", "Zona de trabajo", "TV"],
       fotos: ["fotos/4-1.jpg", "fotos/4-2.jpg", "fotos/4-3.jpg", "fotos/4-4.jpg", "fotos/4-5.jpg"] },
-    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones y 2 baños, 4 camas", precio: 299000, precioAirbnb: 325850, huespedes: 7, referencia: false, rnt: "303210",
+    { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones y 2 baños, 4 camas", precio: 293000, precioAirbnb: 325850, huespedes: 7, referencia: false, rnt: "303210",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "TV"],
       fotos: ["fotos/4b-1.jpg", "fotos/4b-2.jpg", "fotos/4b-3.jpg", "fotos/4b-4.jpg", "fotos/4b-5.jpg"] },
-    { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones y 2 baños, cama king", precio: 293000, precioAirbnb: 318750, huespedes: 6, referencia: false, rnt: "230745",
+    { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones y 2 baños, cama king", precio: 286000, precioAirbnb: 318750, huespedes: 6, referencia: false, rnt: "230745",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina", "Lavadora", "Zona de trabajo", "TV"],
       fotos: ["fotos/5-1.jpg", "fotos/5-2.jpg", "fotos/5-3.jpg", "fotos/5-4.jpg", "fotos/5-5.jpg", "fotos/5-6.jpg"] },
-    { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo: 1 habitación, 1 baño, 2 camas", precio: 164000, precioAirbnb: 178950, huespedes: 3, referencia: false, rnt: "230746",
+    { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo: 1 habitación, 1 baño, 2 camas", precio: 161000, precioAirbnb: 178950, huespedes: 3, referencia: false, rnt: "230746",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina", "TV", "Secador de pelo"],
       fotos: ["fotos/5b-1.jpg", "fotos/5b-2.jpg", "fotos/5b-3.jpg", "fotos/5b-4.jpg", "fotos/5b-5.jpg"] },
-    { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones, 2 baños y jacuzzi privado, 5 camas", precio: 294000, precioAirbnb: 319750, huespedes: 8, referencia: false, rnt: "230744",
+    { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones, 2 baños y jacuzzi privado, 5 camas", precio: 287000, precioAirbnb: 319750, huespedes: 8, referencia: false, rnt: "230744",
       amenidades: ["Jacuzzi privado", "Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "Balcón"],
       fotos: ["fotos/6-1.jpg", "fotos/6-2.jpg", "fotos/6-3.jpg", "fotos/6-4.jpg", "fotos/6-5.jpg", "fotos/6-6.jpg"] },
-    { id: "802", nombre: "Apartamento 802",  resumen: "Edificio Blue 75, para recuperación: 2 habitaciones, 2 baños, piso alto con balcón", precio: 299000, precioAirbnb: 325850, huespedes: 4, referencia: false, rnt: "231138",
+    { id: "802", nombre: "Apartamento 802",  resumen: "Edificio Blue 75, para recuperación: 2 habitaciones, 2 baños, piso alto con balcón", precio: 293000, precioAirbnb: 325850, huespedes: 4, referencia: false, rnt: "231138",
       amenidades: ["Ascensor", "Habitación aparte para el acompañante", "Cama king", "Aire acondicionado en sala y habitaciones", "Cocina", "Lavadora", "Wifi", "Parqueadero gratis"],
       fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg", "fotos/802-4.jpg", "fotos/802-5.jpg", "fotos/802-6.jpg"] }
   ]
