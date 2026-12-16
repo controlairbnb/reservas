@@ -110,5 +110,18 @@ service cloud.firestore {
       allow create: if solicitudValida();
       allow read, update, delete: if esAdmin();
     }
+
+    // Reservas directas confirmadas (las crea el panel al confirmar el pago).
+    // Solo guardan apartamento y fechas: se publican para bloquear esas noches
+    // en la página, en el asistente de WhatsApp y en el calendario que importa Airbnb.
+    match /ocupadas/{id} {
+      allow read: if true;
+      allow create, update: if esAdmin()
+        && request.resource.data.keys().hasOnly(['apto', 'llegada', 'salida', 'creado'])
+        && request.resource.data.apto in ['4', '4B', '5', '5B', '6', '802']
+        && fecha(request.resource.data.llegada) && fecha(request.resource.data.salida)
+        && request.resource.data.salida > request.resource.data.llegada;
+      allow delete: if esAdmin();
+    }
   }
 }

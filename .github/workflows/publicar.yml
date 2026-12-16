@@ -49,12 +49,13 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
-            const nuevo = JSON.parse(fs.readFileSync("_site/disponibilidad.json", "utf8")).apartamentos;
+            const j = JSON.parse(fs.readFileSync("_site/disponibilidad.json", "utf8"));
+            const nuevo = { a: j.apartamentos, d: j.directas || {} };
             fetch(process.env.PREV_URL, { signal: AbortSignal.timeout(15000) })
               .then(r => r.ok ? r.json() : null)
               .catch(() => null)
               .then(prev => {
-                const igual = prev && JSON.stringify(prev.apartamentos) === JSON.stringify(nuevo);
+                const igual = prev && JSON.stringify({ a: prev.apartamentos, d: prev.directas || {} }) === JSON.stringify(nuevo);
                 fs.appendFileSync(process.env.GITHUB_OUTPUT, "publicar=" + (igual ? "no" : "si") + "\n");
                 console.log(igual ? "Sin cambios en las reservas: no se publica." : "Hay cambios: se publica.");
               });
@@ -64,7 +65,7 @@ jobs:
 
       - name: Preparar archivos del sitio
         run: |
-          cp index.html _site/
+          cp index.html panel.html _site/
           if [ -d fotos ]; then cp -r fotos _site/; fi
           touch _site/.nojekyll
 

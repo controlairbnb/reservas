@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Reservas directas · Country Suites</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230F3B3A'/%3E%3Cpath d='M16 50V32a16 16 0 0 1 32 0v18' fill='none' stroke='%23C9A66B' stroke-width='5'/%3E%3Ccircle cx='32' cy='33' r='6' fill='%23B35532'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Josefin+Sans:wght@600;700&display=swap">
+<style>
+:root{
+  --noche:#0F3B3A; --noche-2:#174B49; --tinta:#16211F; --gris:#55605D; --linea:#E2D9C8;
+  --fondo:#FBF8F3; --fondo-2:#F1EADD; --libre:#C9A66B; --libre-suave:#F3E9D6; --laton:#A8834C;
+  --coral:#B35532; --coral-osc:#923F22; --ok:#2F6B4F; --ok-suave:#E3EFE7; --alerta:#9A3B1E; --alerta-suave:#F8E5DC;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.5 Archivo,system-ui,sans-serif}
+h1,h2,h3{font-family:"Josefin Sans",Archivo,sans-serif;letter-spacing:.01em;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+a{color:var(--noche-2);text-underline-offset:2px}
+.barra{background:var(--noche);color:#fff;padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.barra h1{font-size:20px;flex:1;min-width:0}
+.barra small{color:var(--libre);font:500 13px Archivo,sans-serif;display:block}
+.barra button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:6px 12px}
+main{max-width:980px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.caja{background:#fff;border:1px solid var(--linea);border-radius:8px;padding:20px}
+#login{max-width:380px;margin:40px auto;display:grid;gap:12px}
+#login label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input{font:inherit;padding:10px 12px;border:1px solid var(--linea);border-radius:6px;background:#fff;color:var(--tinta)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--libre);outline-offset:2px}
+.btn{border:0;border-radius:6px;padding:10px 16px;font-weight:600;background:var(--noche);color:#fff}
+.btn.sec{background:var(--fondo-2);color:var(--tinta)}
+.btn.ok{background:var(--ok)}
+.btn.peligro{background:var(--coral-osc)}
+.btn:disabled{opacity:.55;cursor:wait}
+.msg{color:var(--alerta);font-size:14px;min-height:1.2em}
+.pestanas{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.pestanas button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 14px;color:var(--gris)}
+.pestanas button[aria-pressed=true]{background:var(--noche);border-color:var(--noche);color:#fff}
+.lista{display:grid;gap:12px}
+.sol{background:#fff;border:1px solid var(--linea);border-left:5px solid var(--libre);border-radius:8px;padding:14px 16px;display:grid;gap:8px}
+.sol.confirmada{border-left-color:var(--ok)}
+.sol.cancelada{border-left-color:#B9B2A6;opacity:.8}
+.sol .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sol .top h3{font-size:18px}
+.codigo{font:600 13px ui-monospace,Menlo,monospace;background:var(--fondo-2);padding:2px 8px;border-radius:4px}
+.estado{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--libre-suave);color:var(--laton)}
+.estado.confirmada{background:var(--ok-suave);color:var(--ok)}
+.estado.cancelada{background:#EEE;color:#6b6b6b}
+.datos{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--gris);font-size:14px}
+.datos b{color:var(--tinta);font-weight:600}
+.aviso{font-size:14px;padding:8px 10px;border-radius:6px;background:var(--alerta-suave);color:var(--alerta)}
+.aviso.suave{background:var(--libre-suave);color:#6A5228}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acciones .pregunta{flex-basis:100%;font-weight:600}
+.vacio{color:var(--gris);text-align:center;padding:30px}
+.cal h2{font-size:20px;margin-bottom:6px}
+.cal ol{padding-left:20px;margin:8px 0 14px;color:var(--gris)}
+.fila-cal{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea)}
+.fila-cal span{min-width:70px;font-weight:600}
+.fila-cal code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--gris)}
+.fila-cal button{border:1px solid var(--linea);background:#fff;border-radius:6px;padding:4px 10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="barra">
+  <h1>Reservas directas<small>Country Suites</small></h1>
+  <button id="salir" type="button" hidden>Salir</button>
+</header>
+<main>
+  <form id="login" class="caja" hidden>
+    <h2>Entrar</h2>
+    <p style="margin:0;color:var(--gris);font-size:14px">Con el mismo usuario y contraseña de la app de balance.</p>
+    <label>Usuario<input name="u" autocomplete="username" required></label>
+    <label>Contraseña<input name="p" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Entrar</button>
+    <div class="msg" id="login-msg" role="alert"></div>
+  </form>
+
+  <section id="app" hidden>
+    <div class="pestanas" role="group" aria-label="Filtrar solicitudes">
+      <button type="button" data-f="nueva" aria-pressed="true">Por confirmar <span></span></button>
+      <button type="button" data-f="confirmada" aria-pressed="false">Confirmadas <span></span></button>
+      <button type="button" data-f="cancelada" aria-pressed="false">Canceladas <span></span></button>
+      <button type="button" data-f="todas" aria-pressed="false">Todas <span></span></button>
+    </div>
+    <div class="lista" id="lista"><p class="vacio">Cargando solicitudes…</p></div>
+
+    <section class="caja cal" style="margin-top:28px">
+      <h2>Calendarios para Airbnb</h2>
+      <p style="margin:0;color:var(--gris)">Las reservas confirmadas aquí se bloquean solas en Airbnb. Se configura <b>una sola vez</b> por apartamento:</p>
+      <ol>
+        <li>En Airbnb abre <b>Calendario</b> y elige el apartamento.</li>
+        <li>Entra a <b>Disponibilidad → Conectar calendarios → Importar calendario</b>.</li>
+        <li>Pega el link de ese apartamento (abajo) y ponle de nombre <b>Country Suites</b>.</li>
+      </ol>
+      <div id="cals"></div>
+      <p style="margin:10px 0 0;color:var(--gris);font-size:13px">Al confirmar o cancelar, la página se actualiza en máximo una hora y Airbnb lo toma unas horas después. Si la reserva es para hoy o mañana, bloquea también las fechas a mano en Airbnb.</p>
+    </section>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  "use strict";
+  const firebaseConfig = {
+    apiKey: "AIzaSyAHs9ARJMMKEP_GlPapHQzePInvXGV3jto",
+    authDomain: "controlairbnb.firebaseapp.com",
+    projectId: "controlairbnb",
+    storageBucket: "controlairbnb.firebasestorage.app",
+    messagingSenderId: "292231410579",
+    appId: "1:292231410579:web:8618bdbb438990354b6e66"
+  };
+  const DOMINIO_USUARIOS = "balance-apartamentos.app"; // el mismo de la app de balance
+  const LISTA = [["4", "Apartamento 4"], ["4B", "Apartamento 4B"], ["5", "Apartamento 5"], ["5B", "Apartaestudio 5B"], ["6", "Apartamento 6"], ["802", "Apartamento 802"]];
+  const APTOS = Object.fromEntries(LISTA);
+  const SITIO = "https://countrysuitesbaq.com";
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const cop = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CO").replace(/,/g, ".");
+  const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const DIA = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+  const corto = iso => { const d = new Date(iso + "T12:00:00Z"); return `${DIA[d.getUTCDay()]} ${d.getUTCDate()} ${MES[d.getUTCMonth()]}`; };
+  const cruza = (a1, b1, a2, b2) => a1 < b2 && a2 < b1;
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth(), db = firebase.firestore();
+  let solicitudes = [], disp = null, filtro = "nueva", preguntando = null, desuscribir = null;
+
+  /* Calendarios para Airbnb */
+  $("#cals").innerHTML = LISTA.map(([id, nombre]) => {
+    const url = `${SITIO}/calendario/${id.toLowerCase()}.ics`;
+    return `<div class="fila-cal"><span>${esc(nombre.replace("Apartamento", "Apto").replace("Apartaestudio", "Estudio"))}</span><code>${esc(url)}</code><button type="button" data-copiar="${esc(url)}">Copiar</button></div>`;
+  }).join("");
+  $("#cals").addEventListener("click", async e => {
+    const b = e.target.closest("[data-copiar]"); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado ✓"; }
+    catch { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Ctrl + C"; }
+    setTimeout(() => { b.textContent = "Copiar"; }, 2500);
+  });
+
+  /* Sesión */
+  $("#login").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = e.target, u = f.u.value.trim().toLowerCase();
+    $("#login-msg").textContent = "";
+    f.querySelector("button").disabled = true;
+    try { await auth.signInWithEmailAndPassword(u.includes("@") ? u : u + "@" + DOMINIO_USUARIOS, f.p.value); }
+    catch { $("#login-msg").textContent = "Usuario o contraseña incorrectos."; }
+    f.querySelector("button").disabled = false;
+  });
+  $("#salir").addEventListener("click", () => auth.signOut());
+
+  auth.onAuthStateChanged(async u => {
+    if (desuscribir) { desuscribir(); desuscribir = null; }
+    $("#salir").hidden = !u; $("#app").hidden = true; $("#login").hidden = !!u;
+    if (!u) return;
+    try {
+      const p = await db.doc("usuarios/" + u.uid).get();
+      if (!p.exists || p.data().rol !== "admin") { $("#login").hidden = false; $("#login-msg").textContent = "Este usuario no es administrador."; await auth.signOut(); return; }
+    } catch { $("#login").hidden = false; $("#login-msg").textContent = "No se pudo verificar el usuario. Revisa la conexión."; return; }
+    $("#app").hidden = false;
+    fetch("/disponibilidad.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).then(j => { disp = j; pintar(); }).catch(() => {});
+    desuscribir = db.collection("solicitudes").orderBy("creado", "desc").limit(300).onSnapshot(
+      s => { solicitudes = s.docs.map(d => ({ id: d.id, ...d.data() })); pintar(); },
+      () => { $("#lista").innerHTML = `<p class="vacio">No se pudieron cargar las solicitudes.</p>`; });
+  });
+
+  /* Lista */
+  document.querySelector(".pestanas").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    filtro = b.dataset.f; preguntando = null;
+    document.querySelectorAll(".pestanas button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    pintar();
+  });
+
+  function avisos(s) {
+    if (s.estado !== "nueva") return "";
+    const out = [];
+    if (s.salida <= hoy) out.push(`<div class="aviso suave">Estas fechas ya pasaron.</div>`);
+    const otra = solicitudes.find(o => o.id !== s.id && o.estado === "confirmada" && o.apto === s.apto && cruza(s.llegada, s.salida, o.llegada, o.salida));
+    if (otra) out.push(`<div class="aviso">Choca con la reserva directa confirmada ${esc(otra.id.slice(0, 6).toUpperCase())} (${esc(otra.nombre)}).</div>`);
+    const rangos = disp && disp.apartamentos && disp.apartamentos[s.apto];
+    const directas = (disp && disp.directas && disp.directas[s.apto]) || [];
+    if (!rangos) out.push(`<div class="aviso suave">Este apartamento aún no tiene el calendario de Airbnb conectado: revisa Airbnb antes de confirmar.</div>`);
+    else if (rangos.some(([a, b]) => cruza(s.llegada, s.salida, a, b)) && !directas.some(([a, b]) => cruza(s.llegada, s.salida, a, b))) out.push(`<div class="aviso">Según Airbnb, alguna de esas noches ya está ocupada.</div>`);
+    return out.join("");
+  }
+
+  function acciones(s) {
+    if (preguntando && preguntando.id === s.id) {
+      const q = { confirmar: ["¿Ya se recibió el pago? Las fechas quedan bloqueadas en la página y en Airbnb.", "Sí, confirmar", "ok"],
+                  cancelar: ["¿Cancelar esta reserva? Las fechas vuelven a quedar libres.", "Sí, cancelar", "peligro"],
+                  pendiente: ["¿Volver a dejarla por confirmar?", "Sí", ""],
+                  borrar: ["¿Borrar esta solicitud para siempre? No se puede deshacer.", "Sí, borrar", "peligro"] }[preguntando.accion];
+      return `<div class="acciones"><span class="pregunta">${q[0]}</span><button class="btn ${q[2]}" data-hacer="${preguntando.accion}" data-id="${esc(s.id)}">${q[1]}</button><button class="btn sec" data-no>No</button></div>`;
+    }
+    const b = (acc, txt, cls) => `<button class="btn ${cls}" data-preguntar="${acc}" data-id="${esc(s.id)}">${txt}</button>`;
+    if (s.estado === "nueva") return `<div class="acciones">${b("confirmar", "Confirmar pago", "ok")}${b("cancelar", "Cancelar", "sec")}${b("borrar", "Borrar", "sec")}</div>`;
+    if (s.estado === "confirmada") return `<div class="acciones">${b("cancelar", "Cancelar reserva", "sec")}</div>`;
+    return `<div class="acciones">${b("pendiente", "Volver a por confirmar", "sec")}${b("borrar", "Borrar", "sec")}</div>`;
+  }
+
+  function contacto(s) {
+    const d = String(s.telefono || "").replace(/\D/g, "");
+    if (d.length >= 10) return `<a href="https://wa.me/${d.length === 10 ? "57" + d : d}" target="_blank" rel="noopener">${esc(s.telefono)}</a>`;
+    return `<span>sin número: contestar en el chat de WhatsApp</span>`;
+  }
+
+  function pintar() {
+    const cuenta = f => solicitudes.filter(s => f === "todas" || s.estado === f).length;
+    document.querySelectorAll(".pestanas button").forEach(b => { b.querySelector("span").textContent = `(${cuenta(b.dataset.f)})`; });
+    const lista = solicitudes.filter(s => filtro === "todas" || s.estado === filtro);
+    if (!lista.length) { $("#lista").innerHTML = `<p class="vacio">${filtro === "nueva" ? "No hay solicitudes por confirmar." : "No hay solicitudes aquí."}</p>`; return; }
+    $("#lista").innerHTML = lista.map(s => {
+      const creado = s.creado && s.creado.toDate ? s.creado.toDate().toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+      const estado = { nueva: "Por confirmar", confirmada: "Confirmada", cancelada: "Cancelada" }[s.estado] || s.estado;
+      return `<article class="sol ${esc(s.estado)}">
+        <div class="top"><h3>${esc(APTOS[s.apto] || "Apto " + s.apto)}</h3><span class="codigo">${esc(s.id.slice(0, 6).toUpperCase())}</span><span class="estado ${esc(s.estado)}">${esc(estado)}</span></div>
+        <div class="datos"><span><b>${esc(corto(s.llegada))} → ${esc(corto(s.salida))}</b> · ${esc(s.noches)} ${s.noches === 1 ? "noche" : "noches"}</span><span>${esc(s.huespedes)} huésp.</span><span>Total <b>${cop(s.totalEstimado)}</b></span></div>
+        <div class="datos"><span><b>${esc(s.nombre)}</b></span><span>${contacto(s)}</span><span>${esc(s.motivo)}${s.empresa ? " · " + esc(s.empresa) : ""}</span><span>${s.fuente === "whatsapp" ? "Por WhatsApp" : "Por la página"}${creado ? " · " + esc(creado) : ""}</span></div>
+        ${s.correo ? `<div class="datos"><span>${esc(s.correo)}</span></div>` : ""}
+        ${s.mensaje ? `<div class="datos"><span>“${esc(s.mensaje)}”</span></div>` : ""}
+        ${avisos(s)}${acciones(s)}
+      </article>`;
+    }).join("");
+  }
+
+  $("#lista").addEventListener("click", async e => {
+    const p = e.target.closest("[data-preguntar]"), h = e.target.closest("[data-hacer]"), no = e.target.closest("[data-no]");
+    if (p) { preguntando = { id: p.dataset.id, accion: p.dataset.preguntar }; pintar(); return; }
+    if (no) { preguntando = null; pintar(); return; }
+    if (!h) return;
+    const s = solicitudes.find(x => x.id === h.dataset.id); if (!s) return;
+    h.disabled = true; h.textContent = "Guardando…";
+    const sol = db.collection("solicitudes").doc(s.id), ocu = db.collection("ocupadas").doc(s.id), lote = db.batch();
+    const ahora = firebase.firestore.FieldValue.serverTimestamp();
+    if (h.dataset.hacer === "confirmar") { lote.update(sol, { estado: "confirmada", confirmadaEn: ahora }); lote.set(ocu, { apto: s.apto, llegada: s.llegada, salida: s.salida, creado: ahora }); }
+    if (h.dataset.hacer === "cancelar") { lote.update(sol, { estado: "cancelada", canceladaEn: ahora }); lote.delete(ocu); }
+    if (h.dataset.hacer === "pendiente") { lote.update(sol, { estado: "nueva" }); lote.delete(ocu); }
+    if (h.dataset.hacer === "borrar") { lote.delete(sol); lote.delete(ocu); }
+    try { await lote.commit(); preguntando = null; pintar(); }
+    catch { h.disabled = false; h.textContent = "No se pudo guardar. Reintentar"; }
+  });
+})();
+</script>
+</body>
+</html>
