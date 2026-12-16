@@ -112,4 +112,39 @@ r = paso({ texto: 'Buenas, tienen disponible del 2 al 5 de enero para 3 personas
 assert.equal(r.respuestas[0].tipo, 'lista');
 assert.match(r.respuestas[0].texto, /3 personas/);
 
+// 10. Cliente con nombre de usuario de WhatsApp (sin número): primer mensaje genérico -> bienvenida
+const uid = 'CO.2795268307571100';
+ses = null;
+const pasoU = (e, ms = MS) => { const r = atender({ entrada: { tel: '', uid, usuario: 'Acz111', ...e }, sesion: ses, ahoraMs: ms, disp: null }); ses = r.sesion; return r; };
+r = pasoU({ texto: 'Hola, quiero información sobre los apartamentos de Country Suites.', perfil: '' });
+assert.equal(r.respuestas[0].tipo, 'lista');
+assert.match(r.respuestas[0].texto, /asistente virtual/);
+pasoU({ opcion: 'res' });
+pasoU({ texto: '24 al 28 de diciembre' });
+pasoU({ opcion: 'h2' });
+pasoU({ opcion: 'apto:4' });
+pasoU({ texto: 'Ana Pérez' });
+r = pasoU({ opcion: 'm1' });
+assert.equal(r.respuestas[0].tipo, 'pedirTelefono');
+assert.ok(!r.solicitud);
+r = pasoU({ texto: 'mañana te lo paso' });
+assert.match(textoDe(r), /No vi un número/);
+r = pasoU({ contacto: '+57 300 555 1234', texto: '' });
+assert.ok(r.solicitud);
+assert.equal(r.solicitud.telefono, '+573005551234');
+assert.equal(r.solicitud.noches, 4);
+
+// 11. Sin número y no lo comparte: se guarda igual, con nota del usuario
+ses = null;
+pasoU({ texto: 'hola' });
+pasoU({ texto: 'del 2 al 4 de enero para 2 personas' });
+pasoU({ opcion: 'apto:5B' });
+pasoU({ texto: 'Luis Gómez' });
+pasoU({ opcion: 'm2' });
+r = pasoU({ texto: 'no' });
+assert.ok(r.solicitud);
+assert.equal(r.solicitud.telefono, 'Usuario WhatsApp');
+assert.match(r.solicitud.mensaje, /@Acz111/);
+assert.equal(ses.paso, 'persona');
+
 console.log('Todas las pruebas pasaron ✔');

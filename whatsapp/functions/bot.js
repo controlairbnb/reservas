@@ -86,6 +86,13 @@ export function leerFechas(texto, hoy) {
   return null;
 }
 
+/* Número de celular escrito o compartido: devuelve +57XXXXXXXXXX o '' */
+export function leerTelefono(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 10 && d[0] === '3') d = '57' + d;
+  return d.length >= 10 && d.length <= 15 ? '+' + d : '';
+}
+
 export function leerHuespedes(texto) {
   const t = norm(texto);
   const PAL = '(\\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)';
@@ -180,7 +187,7 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
       ? `Listo 🙌 Ya le aviso a una persona del equipo y te escribe por aquí en unos minutos.${motivo ? '' : ''}`
       : `Listo 🙌 Le dejo tu mensaje al equipo. Ahora estamos fuera de horario (atendemos ${horarioTxt}); te escriben a primera hora.`));
     s.paso = 'persona'; s.pausaHasta = ahoraMs + PAUSA_H * 3600000;
-    return fin({ lead: { tipo: motivo || 'asesor', tel: entrada.tel, nombre: entrada.perfil || '', texto } });
+    return fin({ lead: { tipo: motivo || 'asesor', tel: entrada.tel || '', usuario: entrada.usuario || '', uid: entrada.uid || '', nombre: entrada.perfil || '', texto } });
   };
   const pedirFechas = (pre) => {
     s.paso = 'fechas'; delete s.llegada; delete s.salida;
@@ -242,7 +249,7 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
   }
   if (/^m[123]$/.test(op) && s.paso === 'motivo') {
     s.motivo = { m1: 'Trabajo', m2: 'Turismo o visita familiar', m3: 'Tratamiento médico' }[op];
-    return cerrarSolicitud();
+    return pedirTelefonoOCerrar();
   }
 
   /* Texto libre según el paso en que va */
@@ -282,9 +289,17 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
     const limpio = texto.replace(/[^\p{L}\s'.-]/gu, ' ').replace(/\s+/g, ' ').trim();
     if (limpio.split(' ').length < 2 || limpio.length < 5 || limpio.length > 80) { out.push(txt('Escríbeme *nombre y apellido*, por favor, para dejar la reserva a nombre de quien llega.')); return fin(); }
     s.nombre = limpio.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-    if (s.motivo) return cerrarSolicitud();
+    if (s.motivo) return pedirTelefonoOCerrar();
     s.paso = 'motivo';
     out.push(botones(`Gracias, ${s.nombre.split(' ')[0]}. ¿Cuál es el motivo del viaje?`, [['m1', 'Trabajo'], ['m2', 'Turismo o familia'], ['m3', 'Tratamiento médico']]));
+    return fin();
+  }
+  if (s.paso === 'telefono' && s.apto) {
+    const num = leerTelefono(entrada.contacto || texto);
+    if (num) { s.telefono = num; return cerrarSolicitud(); }
+    s.intentosTel = (s.intentosTel || 0) + 1;
+    if (s.intentosTel >= 2 || /^(no|despues|luego|omitir|no tengo)\b/.test(t)) return cerrarSolicitud();
+    out.push(txt('No vi un número 🙈 Escríbelo así: *300 123 4567*, o toca el botón para compartirlo.'));
     return fin();
   }
   if (s.paso === 'empresa' && texto) {
@@ -303,7 +318,7 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
     if (h) { s.huespedes = h; return ofrecer(); }
     return pedirHuespedes();
   }
-  if (i) return atender({ entrada: { ...entrada, texto: '', opcion: i }, sesion: s, ahoraMs, disp });
+  if (i && !(s.paso === 'nuevo' && i === 'res')) return atender({ entrada: { ...entrada, texto: '', opcion: i }, sesion: s, ahoraMs, disp });
 
   if (s.paso === 'nuevo' || SALUDO.test(t) || !s.paso || s.paso === 'menu' || s.paso === 'persona') {
     const primera = s.paso === 'nuevo';
@@ -316,20 +331,29 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
   }
   return irMenu('No te entendí bien 🙈 Elige una opción del menú 👇');
 
+  function pedirTelefonoOCerrar() {
+    if (entrada.tel || s.telefono) return cerrarSolicitud();
+    s.paso = 'telefono'; s.intentosTel = 0;
+    out.push({ tipo: 'pedirTelefono', texto: `📱 Último paso, ${s.nombre.split(' ')[0]}: compártenos tu número de WhatsApp para enviarte el link de pago. Toca el botón de abajo o escríbelo (por ejemplo *300 123 4567*).` });
+    return fin();
+  }
+
   function cerrarSolicitud() {
     const a = APTOS.find(x => x.id === s.apto);
     const n = dias(s.llegada, s.salida);
+    const tel = s.telefono || (entrada.tel ? '+' + String(entrada.tel).replace(/\D/g, '') : '');
     const solicitud = {
       apto: a.id, llegada: s.llegada, salida: s.salida, noches: n, huespedes: Math.min(12, Math.max(1, s.huespedes || 1)),
-      nombre: s.nombre, telefono: '+' + String(entrada.tel).replace(/\D/g, ''), motivo: (s.motivo || 'Otro').slice(0, 40),
+      nombre: s.nombre, telefono: tel || 'Usuario WhatsApp', motivo: (s.motivo || 'Otro').slice(0, 40),
       precioNoche: a.precio, totalEstimado: a.precio * n, fuente: 'whatsapp', estado: 'nueva',
     };
+    if (!tel) solicitud.mensaje = `Escribió por WhatsApp con nombre de usuario${entrada.usuario ? ' @' + entrada.usuario : ''}, sin número. Contestar en el chat de WhatsApp.`.slice(0, 500);
     out.push(txt(`✅ *¡Listo, ${s.nombre.split(' ')[0]}! Tu solicitud quedó registrada.*\n\n🏠 ${a.nombre} (${a.edificio})\n📅 ${fechaTxt(s.llegada)} → ${fechaTxt(s.salida)} (${n} ${n === 1 ? 'noche' : 'noches'})\n👥 ${solicitud.huespedes} ${solicitud.huespedes === 1 ? 'persona' : 'personas'}\n💰 Total: *${money(a.precio * n)}* (en Airbnb ${money(a.airbnb * n)})\n\n`
       + (enHorario(ahoraMs)
         ? 'Una persona del equipo revisa que las fechas sigan libres y te envía por aquí el *link de pago* (tarjeta, PSE o Nequi) o los datos para transferencia. La reserva queda en firme cuando recibimos el pago.'
         : `Ahora estamos fuera de horario (${horarioTxt}). A primera hora una persona revisa las fechas y te envía el *link de pago*. La reserva queda en firme cuando recibimos el pago.`)));
     s.paso = 'persona'; s.pausaHasta = ahoraMs + PAUSA_H * 3600000;
-    ['apto', 'llegada', 'salida', 'huespedes', 'soloApto', 'motivo'].forEach(k => delete s[k]);
+    ['apto', 'llegada', 'salida', 'huespedes', 'soloApto', 'motivo', 'intentosTel'].forEach(k => delete s[k]);
     return fin({ solicitud });
   }
 }
