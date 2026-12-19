@@ -324,6 +324,21 @@ dialog.ventana::backdrop { background: rgba(8, 30, 29, 0.62); }
 .listo .codigo { display: inline-block; background: var(--fondo-2); border-radius: 6px; padding: 2px 8px; font-weight: 700; color: var(--noche); }
 .listo .btn { width: 100%; margin-bottom: 10px; }
 .nota-demo { background: #FFF3C7; color: #5C4500; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 0 0 14px; }
+/* Todas las fotos de un apartamento */
+.c-todas { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 999px; background: rgba(10, 43, 42, .82); color: #fff; font: 600 13px/1 var(--texto, Archivo), sans-serif; cursor: pointer; }
+.c-todas svg { width: 15px; height: 15px; }
+.c-todas:focus-visible, .ver-todas:focus-visible { outline: 3px solid var(--libre); outline-offset: 2px; }
+.carrusel:has(.c-todas) .c-puntos { display: none; }
+.ver-todas { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: -8px 0 18px; padding: 11px 14px; border: 1px solid var(--linea); border-radius: var(--radio); background: #fff; color: var(--noche); font: 600 15px var(--texto, Archivo), sans-serif; cursor: pointer; }
+.ver-todas svg { width: 18px; height: 18px; }
+dialog.visor { overflow-y: auto; overscroll-behavior: contain; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--fondo); color: var(--tinta); }
+dialog.visor::backdrop { background: rgba(8, 30, 29, .7); }
+.visor .v-cab { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); background: var(--noche); color: #fff; }
+.visor .v-cab h2 { margin: 0; font-family: var(--titulos); font-weight: 600; font-size: 20px; padding-top: 3px; }
+.visor .v-cab p { margin: 0; color: var(--libre); font-size: 14px; }
+.visor .v-cab .cerrar { background: rgba(255, 255, 255, .12); color: #fff; }
+.visor .v-fotos { columns: 2 320px; column-gap: 10px; max-width: 1100px; margin: 0 auto; padding: 14px max(14px, env(safe-area-inset-right, 0px)) 40px max(14px, env(safe-area-inset-left, 0px)); }
+.visor .v-fotos img { display: block; width: 100%; height: auto; margin: 0 0 10px; border-radius: 8px; background: var(--fondo-2); break-inside: avoid; }
 </style>
 </head>
 <body>
@@ -520,6 +535,14 @@ dialog.ventana::backdrop { background: rgba(8, 30, 29, 0.62); }
       </div>
     </div>
   </div>
+</dialog>
+
+<dialog class="visor" id="visor" aria-labelledby="visor-titulo">
+  <div class="v-cab">
+    <div><h2 id="visor-titulo"></h2><p id="visor-sub"></p></div>
+    <button class="cerrar" type="button" id="visor-cerrar" aria-label="Cerrar fotos">×</button>
+  </div>
+  <div class="v-fotos" id="visor-fotos"></div>
 </dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -746,6 +769,22 @@ const firebaseConfig = {
     if (src) return `<div class="foto"><img src="${esc(src)}" alt="${esc(a.nombre)}, foto ${i + 1}" loading="lazy">${ref}</div>`;
     return `<div class="foto"><div class="foto-vacia"><b>${esc(a.id)}</b><span>Foto del apartamento</span></div></div>`;
   }
+  /* ---------- Todas las fotos ---------- */
+  let TODAS = null; // { "4": [["4-01.jpg", ancho, alto], ...] }
+  const totalFotos = a => (TODAS && TODAS[a.id] ? TODAS[a.id].length : (a.fotos || []).length);
+  function verFotos(id) {
+    const a = CONFIG.apartamentos.find(x => x.id === id);
+    const lista = TODAS && TODAS[id];
+    if (!a || !lista) return;
+    $("#visor-titulo").textContent = a.nombre;
+    $("#visor-sub").textContent = `${lista.length} fotos`;
+    $("#visor-fotos").innerHTML = lista.map(([f, w, h], i) => `<img src="fotos/todas/${esc(f)}" width="${w}" height="${h}" alt="${esc(a.nombre)}, foto ${i + 1} de ${lista.length}" loading="${i < 4 ? "eager" : "lazy"}" decoding="async">`).join("");
+    const v = $("#visor");
+    if (typeof v.showModal === "function") v.showModal(); else v.setAttribute("open", "");
+    $("#visor-fotos").scrollTop = 0; v.scrollTop = 0;
+    $("#visor-cerrar").focus();
+  }
+
   function tarjetas() {
     $("#rejilla").innerHTML = CONFIG.apartamentos.map(a => {
       let sello = "";
@@ -762,6 +801,7 @@ const firebaseConfig = {
         foto = `<div class="carrusel">${sello}
           <div class="pista">${fotos.map((src, i) => `<img src="${esc(src)}" alt="${esc(a.nombre)}, foto ${i + 1}" loading="lazy" data-abrir="${esc(a.id)}">`).join("")}</div>
           ${varias ? `<button class="c-flecha ant" type="button" data-paso="-1" aria-label="Foto anterior">‹</button><button class="c-flecha sig" type="button" data-paso="1" aria-label="Foto siguiente">›</button><div class="c-puntos">${fotos.map((_, i) => `<i${i ? "" : ' class="activo"'}></i>`).join("")}</div>` : ""}
+          ${totalFotos(a) > fotos.length ? `<button class="c-todas" type="button" data-fotos="${esc(a.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2v8.6l3.8-3.8a1 1 0 0 1 1.4 0l2.3 2.3 3.3-3.3a1 1 0 0 1 1.4 0L19 14.6V7H5Zm4 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></svg>${totalFotos(a)} fotos</button>` : ""}
           ${ref}</div>`;
       } else {
         foto = fotoHTML(a, 0).replace('<div class="foto">', `<div class="foto">${sello}`);
@@ -829,6 +869,9 @@ const firebaseConfig = {
     const gal = $("#v-galeria");
     gal.className = "galeria" + (n === 1 ? " una" : "") + ((a.fotos || []).length ? "" : " vacia");
     gal.innerHTML = Array.from({ length: n }, (_, i) => fotoHTML(a, i)).join("");
+    const vt = $("#v-todas");
+    if (vt) vt.remove();
+    if (totalFotos(a) > n) gal.insertAdjacentHTML("afterend", `<button class="ver-todas" id="v-todas" type="button" data-fotos="${esc(a.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2v8.6l3.8-3.8a1 1 0 0 1 1.4 0l2.3 2.3 3.3-3.3a1 1 0 0 1 1.4 0L19 14.6V7H5Zm4 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></svg>Ver las ${totalFotos(a)} fotos</button>`);
     $("#v-amenidades").innerHTML = a.amenidades.length ? `<h3>Incluye</h3><ul class="amenidades">${a.amenidades.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
     const f = $("#form");
     f.reset();
@@ -1003,6 +1046,8 @@ const firebaseConfig = {
 
   /* ---------- Eventos ---------- */
   document.addEventListener("click", e => {
+    const vf = e.target.closest("[data-fotos]");
+    if (vf) { verFotos(vf.dataset.fotos); return; }
     const f = e.target.closest("[data-paso]");
     if (f) {
       const p = $(".pista", f.parentElement), n = p.children.length;
@@ -1016,6 +1061,8 @@ const firebaseConfig = {
     if (d && !d.disabled) tocarDia(d.dataset.dia);
   });
   $("#v-cerrar").addEventListener("click", cerrar);
+  $("#visor-cerrar").addEventListener("click", () => $("#visor").close());
+  $("#visor").addEventListener("click", e => { if (e.target.id === "visor") $("#visor").close(); });
   ventana.addEventListener("click", e => { if (e.target === ventana) cerrar(); });
   $("#cal-ant").addEventListener("click", () => { const [y, m] = V.mes.split("-").map(Number); V.mes = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); pintarCalendario(); });
   $("#cal-sig").addEventListener("click", () => { const [y, m] = V.mes.split("-").map(Number); V.mes = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); pintarCalendario(); });
@@ -1030,6 +1077,7 @@ const firebaseConfig = {
   buscador();
   tablero();
   tarjetas();
+  fetch("fotos/todas/lista.json").then(r => r.ok ? r.json() : null).then(j => { if (j) { TODAS = j; tarjetas(); } }).catch(() => {});
   // Con ?demo=1 en el link se muestra una ocupación de ejemplo, para presentar la página.
   if (DEMO) {
     const r = (a, b) => [sumar(HOY, a), sumar(HOY, b)];
