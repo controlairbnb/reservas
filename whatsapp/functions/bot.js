@@ -334,7 +334,7 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
   function pedirTelefonoOCerrar() {
     if (entrada.tel || s.telefono) return cerrarSolicitud();
     s.paso = 'telefono'; s.intentosTel = 0;
-    out.push({ tipo: 'pedirTelefono', texto: `📱 Último paso, ${s.nombre.split(' ')[0]}: compártenos tu número de WhatsApp para enviarte el link de pago. Toca el botón de abajo o escríbelo (por ejemplo *300 123 4567*).` });
+    out.push({ tipo: 'pedirTelefono', texto: `📱 Último paso, ${s.nombre.split(' ')[0]}: compártenos tu número de WhatsApp para enviarte los datos de pago. Toca el botón de abajo o escríbelo (por ejemplo *300 123 4567*).` });
     return fin();
   }
 
@@ -350,8 +350,8 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
     if (!tel) solicitud.mensaje = `Escribió por WhatsApp con nombre de usuario${entrada.usuario ? ' @' + entrada.usuario : ''}, sin número. Contestar en el chat de WhatsApp.`.slice(0, 500);
     out.push(txt(`✅ *¡Listo, ${s.nombre.split(' ')[0]}! Tu solicitud quedó registrada.*\n\n🏠 ${a.nombre} (${a.edificio})\n📅 ${fechaTxt(s.llegada)} → ${fechaTxt(s.salida)} (${n} ${n === 1 ? 'noche' : 'noches'})\n👥 ${solicitud.huespedes} ${solicitud.huespedes === 1 ? 'persona' : 'personas'}\n💰 Total: *${money(a.precio * n)}* (en Airbnb ${money(a.airbnb * n)})\n\n`
       + (enHorario(ahoraMs)
-        ? 'Una persona del equipo revisa que las fechas sigan libres y te envía por aquí el *link de pago* (tarjeta, PSE o Nequi) o los datos para transferencia. La reserva queda en firme cuando recibimos el pago.'
-        : `Ahora estamos fuera de horario (${horarioTxt}). A primera hora una persona revisa las fechas y te envía el *link de pago*. La reserva queda en firme cuando recibimos el pago.`)));
+        ? 'Una persona del equipo revisa que las fechas sigan libres y te envía por aquí los *datos para la transferencia*. La reserva queda en firme cuando recibimos el pago.'
+        : `Ahora estamos fuera de horario (${horarioTxt}). A primera hora una persona revisa las fechas y te envía los *datos para la transferencia*. La reserva queda en firme cuando recibimos el pago.`)));
     s.paso = 'persona'; s.pausaHasta = ahoraMs + PAUSA_H * 3600000;
     ['apto', 'llegada', 'salida', 'huespedes', 'soloApto', 'motivo', 'intentosTel'].forEach(k => delete s[k]);
     return fin({ solicitud });

@@ -54,7 +54,7 @@ r = paso({ texto: 'laura gómez' });
 r = paso({ opcion: 'm2' });
 assert.ok(r.solicitud);
 assert.deepEqual({ ...r.solicitud }, { apto: '6', llegada: '2026-12-20', salida: '2026-12-23', noches: 3, huespedes: 4, nombre: 'Laura Gómez', telefono: '+573001112233', motivo: 'Turismo o visita familiar', precioNoche: 287000, totalEstimado: 861000, fuente: 'whatsapp', estado: 'nueva' });
-assert.match(textoDe(r), /link de pago/);
+assert.match(textoDe(r), /datos para la transferencia/);
 
 // 3. Después de la solicitud se calla (lo atiende una persona) salvo "menú"
 r = paso({ texto: 'gracias!' });
