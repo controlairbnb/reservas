@@ -592,6 +592,10 @@ const CONFIG = {
   marca: "Country Suites",
   // Número de WhatsApp con indicativo, solo dígitos. Ej: "573001234567".
   whatsapp: "573008208980",
+  // Correo y redes del negocio. Se muestran en el pie de página.
+  correo: "countrysuitesbaq@gmail.com",
+  instagram: "https://www.instagram.com/countrysuitesbaq/",
+  facebook: "https://www.facebook.com/profile.php?id=61597985396238",
   // Número del Registro Nacional de Turismo. Se muestra en el pie de página.
   rnt: "",
   // Cuánto más barato es reservar directo frente a las plataformas (para los textos).
@@ -751,6 +755,11 @@ const firebaseConfig = {
     $("#pie-contacto").innerHTML = CONFIG.whatsapp
       ? `WhatsApp: <a href="${esc(waLink(textos.general()))}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp.replace(/\D/g, "").replace(/^(\d{2})(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4"))}</a>`
       : "WhatsApp: pendiente";
+    const extra = [];
+    if (CONFIG.correo) extra.push(`Correo: <a href="mailto:${esc(CONFIG.correo)}">${esc(CONFIG.correo)}</a>`);
+    const redes = [CONFIG.instagram && `<a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">Instagram</a>`, CONFIG.facebook && `<a href="${esc(CONFIG.facebook)}" target="_blank" rel="noopener">Facebook</a>`].filter(Boolean);
+    if (redes.length) extra.push(`Síguenos en ${redes.join(" y ")}`);
+    $("#pie-contacto").insertAdjacentHTML("afterend", extra.map(x => `<p>${x}</p>`).join(""));
     $("#tablero-fecha").textContent = cap(largo(HOY));
   }
 
