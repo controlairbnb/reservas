@@ -158,6 +158,17 @@ h2.grande::after { content: ""; display: block; width: 56px; height: 2px; backgr
 .sello.ocupado { background: rgba(15,59,58,0.85); }
 .tarjeta h3 { margin: 18px 0 4px; font-family: var(--titulos); font-size: 23px; font-weight: 600; color: var(--noche); }
 .tarjeta .resumen { margin: 0 0 10px; color: var(--gris); font-size: 16px; }
+.detalle { margin: 16px 0 6px; }
+.detalle p { margin: 0 0 10px; line-height: 1.6; max-width: 65ch; }
+.detalle details { margin: 0 0 6px; }
+.detalle details[open] summary { margin-bottom: 10px; }
+.detalle summary { cursor: pointer; color: var(--mar); font-weight: 600; font-size: 15px; width: fit-content; }
+.detalle h4 { font-family: var(--titulos); font-size: 16px; font-weight: 600; margin: 16px 0 8px; color: var(--noche); }
+.detalle .camas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.detalle .camas li { border: 1px solid var(--linea); border-radius: var(--radio); padding: 8px 11px; font-size: 14px; line-height: 1.35; }
+.detalle .camas b { display: block; font-size: 13px; color: var(--gris); font-weight: 600; margin-bottom: 2px; }
+.detalle .notas { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.5; }
+.detalle .notas li { margin: 0 0 4px; }
 .amenidades { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 6px; }
 .amenidades li { font-size: 14px; background: var(--fondo-2); border-radius: 4px; padding: 3px 9px; color: var(--tinta); }
 .tarjeta .pie { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--linea); padding-top: 14px; }
@@ -504,6 +515,7 @@ dialog.ampliar::backdrop { background: #0B1A19; }
     <div class="cuerpo">
       <div class="col">
         <div class="galeria" id="v-galeria"></div>
+        <div class="detalle" id="v-detalle"></div>
         <h3>Elige tus fechas</h3>
         <div class="cal-nav">
           <button type="button" id="cal-ant" aria-label="Mes anterior">‹</button>
@@ -592,8 +604,8 @@ const CONFIG = {
   portada: "fotos/portada.jpg",
   portadaVideo: "",
   // Horarios. Déjalos vacíos si aún no están definidos.
-  horaLlegada: "",
-  horaSalida: "",
+  horaLlegada: "3:00 p. m.",
+  horaSalida: "12:00 m.",
   // Archivo de disponibilidad que genera la tarea automática de GitHub.
   disponibilidadUrl: "disponibilidad.json",
   // Apartamentos. "precio" = precio por noche reservando directo (desde).
@@ -601,23 +613,41 @@ const CONFIG = {
   // "fotos" = rutas de imágenes, ej. ["fotos/6-1.jpg", "fotos/6-2.jpg"].
   apartamentos: [
     { id: "4",   nombre: "Apartamento 4",    resumen: "2 habitaciones y 2 baños, 4 camas", precio: 282000, precioAirbnb: 313750, huespedes: 7, referencia: false, rnt: "303208",
-      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora y secadora", "Zona de trabajo", "TV"],
-      fotos: ["fotos/4-1.jpg", "fotos/4-2.jpg", "fotos/4-3.jpg", "fotos/4-4.jpg", "fotos/4-5.jpg"] },
+      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero (según disponibilidad)", "Cocina equipada", "Lavadora y secadora", "Zona de trabajo", "TV"],
+      fotos: ["fotos/4-1.jpg", "fotos/4-2.jpg", "fotos/4-3.jpg", "fotos/4-4.jpg", "fotos/4-5.jpg"],
+      descripcion: ["Apartamento para estrenar de 72 m² en el edificio Caridi, con 2 habitaciones, 2 baños, sala con sofá cama y zona de trabajo. Es cómodo para familias, parejas o viajes de trabajo.", "La cocina está equipada con estufa de cuatro puestos, freidora de aire, cafetera y licuadora, y el apartamento tiene lavadora y secadora. Las almohadas son de hidrogel, que regulan la temperatura y ayudan a dormir mejor con el calor.", "Está en Alto Prado, en el norte de Barranquilla: con solo cruzar la calle tienes restaurantes y cafés, y a dos o tres cuadras los centros comerciales Villa Country, Country Plaza y Habitat, supermercados (Olímpica, Ara, D1, Carulla), droguerías y bancos. El Parque Karl C. Parrish queda a pocos pasos y, si vienes al Carnaval, la Vía 40 está a unos 8 minutos en carro.", "En la entrada del edificio hay un salón de belleza con peluquería."],
+      camas: [["Habitación 1", "1 cama queen"], ["Habitación 2", "2 camas dobles"], ["Sala", "1 sofá cama"]],
+      notas: ["Llegada autónoma: las llaves quedan en una caja de seguridad.", "Parqueadero privado techado según disponibilidad: avísanos antes de reservar si vienes en carro. Su entrada es aparte de la del edificio.", "Se admiten mascotas."] },
     { id: "4B",  nombre: "Apartamento 4B",   resumen: "2 habitaciones y 2 baños, 4 camas", precio: 293000, precioAirbnb: 325850, huespedes: 7, referencia: false, rnt: "303210",
-      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "TV"],
-      fotos: ["fotos/4b-1.jpg", "fotos/4b-2.jpg", "fotos/4b-3.jpg", "fotos/4b-4.jpg", "fotos/4b-5.jpg"] },
+      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero (según disponibilidad)", "Cocina equipada", "Lavadora", "Zona de trabajo", "TV"],
+      fotos: ["fotos/4b-1.jpg", "fotos/4b-2.jpg", "fotos/4b-3.jpg", "fotos/4b-4.jpg", "fotos/4b-5.jpg"],
+      descripcion: ["Apartamento para estrenar de 72 m² en el edificio Caridi. Cada una de sus 2 habitaciones tiene su propio baño, y la sala tiene sofá cama y zona de trabajo.", "La cocina está equipada con estufa de cuatro puestos y microondas, y hay lavadora. Los aires acondicionados tienen sensor de presencia: se apagan solos cuando no hay nadie en el espacio. Las almohadas son de hidrogel, que regulan la temperatura y ayudan a dormir mejor con el calor.", "Está en Alto Prado, en el norte de Barranquilla: con solo cruzar la calle tienes restaurantes y cafés, y a dos o tres cuadras los centros comerciales Villa Country, Country Plaza y Habitat, supermercados (Olímpica, Ara, D1, Carulla), droguerías y bancos. El Parque Karl C. Parrish queda a pocos pasos y, si vienes al Carnaval, la Vía 40 está a unos 8 minutos en carro.", "En la entrada del edificio hay un salón de belleza con peluquería."],
+      camas: [["Habitación 1", "1 cama queen"], ["Habitación 2", "2 camas dobles"], ["Sala", "1 sofá cama"]],
+      notas: ["Llegada autónoma: las llaves quedan en una caja de seguridad.", "Parqueadero privado techado según disponibilidad: avísanos antes de reservar si vienes en carro. Su entrada es aparte de la del edificio.", "Se admiten mascotas."] },
     { id: "5",   nombre: "Apartamento 5",    resumen: "Amplio, 3 habitaciones y 2 baños, cama king", precio: 286000, precioAirbnb: 318750, huespedes: 6, referencia: false, rnt: "230745",
-      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina", "Lavadora", "Zona de trabajo", "TV"],
-      fotos: ["fotos/5-1.jpg", "fotos/5-2.jpg", "fotos/5-3.jpg", "fotos/5-4.jpg", "fotos/5-5.jpg", "fotos/5-6.jpg"] },
+      amenidades: ["Aire acondicionado en la sala", "Wifi", "Parqueadero (según disponibilidad)", "Cocina", "Lavadora", "Zona de trabajo", "TV", "Balcón"],
+      fotos: ["fotos/5-1.jpg", "fotos/5-2.jpg", "fotos/5-3.jpg", "fotos/5-4.jpg", "fotos/5-5.jpg", "fotos/5-6.jpg"],
+      descripcion: ["Amplio apartamento de 130 m² en el edificio Caridi, con 3 habitaciones (la principal con cama king), 2 baños y un balcón privado con muebles para sentarse al aire libre.", "Tiene cocina, lavadora, zona de trabajo, wifi, TV, secador de pelo y aire acondicionado en la sala. Queda en el cuarto piso de un edificio residencial de solo seis apartamentos, con entrada independiente.", "Está en Alto Prado, en el norte de Barranquilla: con solo cruzar la calle tienes restaurantes y cafés, y a dos o tres cuadras los centros comerciales Villa Country, Country Plaza y Habitat, supermercados (Olímpica, Ara, D1, Carulla), droguerías y bancos. El Parque Karl C. Parrish queda a pocos pasos y, si vienes al Carnaval, la Vía 40 está a unos 8 minutos en carro.", "En la entrada del edificio hay un salón de belleza con peluquería."],
+      camas: [["Habitación 1", "1 cama king"], ["Habitación 2", "1 cama queen"], ["Habitación 3", "1 cama doble"]],
+      notas: ["Cuarto piso, sin ascensor.", "El apartamento no tiene agua caliente.", "Llegada autónoma: las llaves quedan en una caja de seguridad.", "Parqueadero privado techado según disponibilidad: avísanos antes de reservar si vienes en carro. Su entrada es aparte de la del edificio.", "Se admiten mascotas."] },
     { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo: 1 habitación, 1 baño, 2 camas", precio: 161000, precioAirbnb: 178950, huespedes: 3, referencia: false, rnt: "230746",
-      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina", "TV", "Secador de pelo"],
-      fotos: ["fotos/5b-1.jpg", "fotos/5b-2.jpg", "fotos/5b-3.jpg", "fotos/5b-4.jpg", "fotos/5b-5.jpg"] },
+      amenidades: ["Aire acondicionado", "Wifi", "Parqueadero (según disponibilidad)", "Cocina pequeña", "TV", "Secador de pelo"],
+      fotos: ["fotos/5b-1.jpg", "fotos/5b-2.jpg", "fotos/5b-3.jpg", "fotos/5b-4.jpg", "fotos/5b-5.jpg"],
+      descripcion: ["Apartaestudio ejecutivo de 20 m² en el edificio Caridi, con entrada independiente. Pensado para quien viaja solo, en pareja o por trabajo: habitación con cama doble y su baño, y sala con sofá cama.", "La cocina pequeña tiene nevera, microondas, sandwichera y cafetera. Hay aire acondicionado, wifi, TV y secador de pelo. Queda en el cuarto piso de un edificio residencial de solo seis apartamentos.", "Está en Alto Prado, en el norte de Barranquilla: con solo cruzar la calle tienes restaurantes y cafés, y a dos o tres cuadras los centros comerciales Villa Country, Country Plaza y Habitat, supermercados (Olímpica, Ara, D1, Carulla), droguerías y bancos. El Parque Karl C. Parrish queda a pocos pasos y, si vienes al Carnaval, la Vía 40 está a unos 8 minutos en carro.", "En la entrada del edificio hay un salón de belleza con peluquería."],
+      camas: [["Habitación", "1 cama doble"], ["Sala", "1 sofá cama"]],
+      notas: ["Cuarto piso, sin ascensor.", "Si van a ser 3 personas, avísanos antes de las 4:00 p. m. del día de llegada.", "Llegada autónoma: las llaves quedan en una caja de seguridad.", "Parqueadero privado techado según disponibilidad: avísanos antes de reservar si vienes en carro. Su entrada es aparte de la del edificio.", "Se admiten mascotas."] },
     { id: "6",   nombre: "Apartamento 6",    resumen: "3 habitaciones, 2 baños y jacuzzi privado, 5 camas", precio: 287000, precioAirbnb: 319750, huespedes: 8, referencia: false, rnt: "230744",
-      amenidades: ["Jacuzzi privado", "Aire acondicionado", "Wifi", "Parqueadero gratis", "Cocina equipada", "Lavadora", "Zona de trabajo", "Balcón"],
-      fotos: ["fotos/6-1.jpg", "fotos/6-2.jpg", "fotos/6-3.jpg", "fotos/6-4.jpg", "fotos/6-5.jpg", "fotos/6-6.jpg"] },
+      amenidades: ["Jacuzzi privado", "Aire acondicionado", "Wifi", "Parqueadero (según disponibilidad)", "Cocina equipada", "Lavadora", "Zona de trabajo", "Balcón"],
+      fotos: ["fotos/6-1.jpg", "fotos/6-2.jpg", "fotos/6-3.jpg", "fotos/6-4.jpg", "fotos/6-5.jpg", "fotos/6-6.jpg"],
+      descripcion: ["Espacioso apartamento de 150 m² en el edificio Caridi, con 3 habitaciones, 2 baños y jacuzzi privado disponible las 24 horas, todo el año. Recibe hasta 8 huéspedes.", "Tiene cocina equipada, lavadora, zona de trabajo, balcón, aire acondicionado, wifi y TV. Queda en el cuarto piso de un edificio residencial de solo seis apartamentos, con entrada independiente.", "Está en Alto Prado, en el norte de Barranquilla: con solo cruzar la calle tienes restaurantes y cafés, y a dos o tres cuadras los centros comerciales Villa Country, Country Plaza y Habitat, supermercados (Olímpica, Ara, D1, Carulla), droguerías y bancos. El Parque Karl C. Parrish queda a pocos pasos y, si vienes al Carnaval, la Vía 40 está a unos 8 minutos en carro. El Paseo Villa Country queda a unos 5 minutos a pie.", "En la entrada del edificio hay un salón de belleza con peluquería."],
+      camas: [["Habitación 1", "1 cama queen y 1 sofá cama"], ["Habitación 2", "1 cama doble"], ["Habitación 3", "1 cama doble y 1 cama matrimonial pequeña"]],
+      notas: ["Cuarto piso, sin ascensor.", "Llegada autónoma: las llaves quedan en una caja de seguridad.", "Parqueadero privado techado según disponibilidad: avísanos antes de reservar si vienes en carro. Su entrada es aparte de la del edificio.", "Se admiten mascotas."] },
     { id: "802", nombre: "Apartamento 802",  resumen: "Edificio Blue 75, para recuperación: 2 habitaciones, 2 baños, piso alto con balcón", precio: 293000, precioAirbnb: 325850, huespedes: 4, referencia: false, rnt: "231138",
       amenidades: ["Ascensor", "Habitación aparte para el acompañante", "Cama king", "Aire acondicionado en sala y habitaciones", "Cocina", "Lavadora", "Wifi", "Parqueadero gratis"],
-      fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg", "fotos/802-4.jpg", "fotos/802-5.jpg", "fotos/802-6.jpg"] }
+      fotos: ["fotos/802-1.jpg", "fotos/802-2.jpg", "fotos/802-3.jpg", "fotos/802-4.jpg", "fotos/802-5.jpg", "fotos/802-6.jpg"],
+      descripcion: ["Apartamento de 2 habitaciones y 2 baños en un piso alto del edificio Blue 75, con ascensor y un balcón amplio con vista a la ciudad, sobre todo al atardecer.", "Es el que recomendamos para recuperarse de una cirugía o un procedimiento: la habitación principal tiene cama king y la segunda queda para el acompañante. La sala y las habitaciones tienen aire acondicionado y las duchas tienen agua caliente.", "Tiene cocina para preparar tus comidas, lavadora, wifi, TV y secador de pelo. Queda cerca del Parque José Martí, en el norte de Barranquilla."],
+      camas: [["Habitación 1", "1 cama king"], ["Habitación 2", "1 cama individual y 1 cama matrimonial pequeña"]],
+      notas: ["El edificio tiene ascensor.", "La llegada se coordina con el personal del edificio.", "Parqueadero gratis en el edificio.", "Se admiten mascotas."] }
   ]
 };
 
@@ -932,6 +962,11 @@ const firebaseConfig = {
     const vt = $("#v-todas");
     if (vt) vt.remove();
     if (totalFotos(a) > n) gal.insertAdjacentHTML("afterend", `<button class="ver-todas" id="v-todas" type="button" data-fotos="${esc(a.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2v8.6l3.8-3.8a1 1 0 0 1 1.4 0l2.3 2.3 3.3-3.3a1 1 0 0 1 1.4 0L19 14.6V7H5Zm4 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></svg>Ver las ${totalFotos(a)} fotos</button>`);
+    const par = a.descripcion || [];
+    $("#v-detalle").innerHTML = (par.length ? `<p>${esc(par[0])}</p>` : "")
+      + (par.length > 1 ? `<details><summary>Leer la descripción completa</summary>${par.slice(1).map(x => `<p>${esc(x)}</p>`).join("")}</details>` : "")
+      + ((a.camas || []).length ? `<h4>Dónde vas a dormir</h4><ul class="camas">${a.camas.map(([l, c]) => `<li><b>${esc(l)}</b>${esc(c)}</li>`).join("")}</ul>` : "")
+      + ((a.notas || []).length ? `<h4>Ten en cuenta</h4><ul class="notas">${a.notas.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
     $("#v-amenidades").innerHTML = a.amenidades.length ? `<h3>Incluye</h3><ul class="amenidades">${a.amenidades.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
     const f = $("#form");
     f.reset();
