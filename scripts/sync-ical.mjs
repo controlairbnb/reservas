@@ -7,6 +7,8 @@
 // Variables de entorno:
 //   ICAL_URLS  JSON con el enlace de exportación de cada apartamento, ej.
 //              {"4":"https://www.airbnb.com.co/calendar/ical/123.ics?s=abc", "4B":"..."}
+//   ICAL_4, ICAL_4B, ICAL_5, ICAL_5B, ICAL_6, ICAL_802  (opcional) el enlace de cada
+//              apartamento en su propio secreto; tiene prioridad sobre ICAL_URLS.
 //   PREV_URL   (opcional) disponibilidad.json publicada antes. Si un calendario
 //              falla, se conservan sus fechas anteriores en vez de mostrarlo libre.
 //
@@ -138,6 +140,12 @@ async function principal() {
   let urls = {};
   try { urls = JSON.parse(process.env.ICAL_URLS || "{}"); }
   catch { console.error("ICAL_URLS no es un JSON válido. Revisa el secreto en GitHub."); process.exitCode = 1; }
+  // También se puede guardar un secreto por apartamento (ICAL_4, ICAL_4B, ICAL_5, ICAL_5B, ICAL_6, ICAL_802):
+  // se pega el enlace tal cual lo copia Airbnb, sin armar JSON.
+  for (const a of APTOS) {
+    const v = (process.env["ICAL_" + a] || "").trim();
+    if (v) urls[a] = v;
+  }
 
   let previo = {}, previoDirectas = null;
   if (process.env.PREV_URL) {

@@ -40,6 +40,12 @@ jobs:
           node scripts/sync-ical.mjs _site/disponibilidad.json
         env:
           ICAL_URLS: ${{ secrets.ICAL_URLS }}
+          ICAL_4: ${{ secrets.ICAL_4 }}
+          ICAL_4B: ${{ secrets.ICAL_4B }}
+          ICAL_5: ${{ secrets.ICAL_5 }}
+          ICAL_5B: ${{ secrets.ICAL_5B }}
+          ICAL_6: ${{ secrets.ICAL_6 }}
+          ICAL_802: ${{ secrets.ICAL_802 }}
           PREV_URL: ${{ steps.pages.outputs.base_url }}/disponibilidad.json
 
       # En la revisión de cada hora solo se publica si cambió alguna reserva.
