@@ -159,6 +159,9 @@ h2.grande::after { content: ""; display: block; width: 56px; height: 2px; backgr
 .tarjeta h3 { margin: 18px 0 4px; font-family: var(--titulos); font-size: 23px; font-weight: 600; color: var(--noche); }
 .tarjeta .resumen { margin: 0 0 10px; color: var(--gris); font-size: 16px; }
 .detalle { margin: 16px 0 6px; }
+.detalle .plano3d { margin: 0 0 16px; background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); padding: 10px; }
+.detalle .plano3d img { display: block; width: 100%; max-width: 100%; height: auto; }
+.detalle .plano3d figcaption { font-size: 13.5px; color: var(--gris); text-align: center; margin-top: 6px; }
 .detalle p { margin: 0 0 10px; line-height: 1.6; max-width: 65ch; }
 .detalle details { margin: 0 0 6px; }
 .detalle details[open] summary { margin-bottom: 10px; }
@@ -637,6 +640,7 @@ const CONFIG = {
     { id: "5B",  nombre: "Apartaestudio 5B", resumen: "Apartaestudio ejecutivo: 1 habitación, 1 baño, 2 camas", precio: 161000, precioAirbnb: 178950, huespedes: 3, referencia: false, rnt: "230746",
       amenidades: ["Aire acondicionado", "Wifi", "Parqueadero (según disponibilidad)", "Cocina pequeña", "TV", "Secador de pelo"],
       fotos: ["fotos/5b-1.jpg", "fotos/5b-2.jpg", "fotos/5b-3.jpg", "fotos/5b-4.jpg", "fotos/5b-5.jpg"],
+      plano3d: "fotos/5b-3d.jpg",
       descripcion: ["Apartaestudio ejecutivo de 20 m² en el edificio Caridi, con entrada independiente. Pensado para quien viaja solo, en pareja o por trabajo: habitación con cama doble y su baño, y sala con sofá cama.", "La cocina pequeña tiene nevera, microondas, sandwichera y cafetera. Hay aire acondicionado, wifi, TV y secador de pelo. Queda en el cuarto piso de un edificio residencial de solo seis apartamentos.", "Está en Alto Prado, en el norte de Barranquilla: con solo cruzar la calle tienes restaurantes y cafés, y a dos o tres cuadras los centros comerciales Villa Country, Country Plaza y Habitat, supermercados (Olímpica, Ara, D1, Carulla), droguerías y bancos. El Parque Karl C. Parrish queda a pocos pasos y, si vienes al Carnaval, la Vía 40 está a unos 8 minutos en carro.", "En la entrada del edificio hay un salón de belleza con peluquería."],
       camas: [["Habitación", "1 cama doble"], ["Sala", "1 sofá cama"]],
       notas: ["Cuarto piso, sin ascensor.", "Si van a ser 3 personas, avísanos antes de las 4:00 p. m. del día de llegada.", "Llegada autónoma: las llaves quedan en una caja de seguridad.", "Parqueadero privado techado según disponibilidad: avísanos antes de reservar si vienes en carro. Su entrada es aparte de la del edificio.", "Se admiten mascotas."] },
@@ -972,7 +976,8 @@ const firebaseConfig = {
     if (vt) vt.remove();
     if (totalFotos(a) > n) gal.insertAdjacentHTML("afterend", `<button class="ver-todas" id="v-todas" type="button" data-fotos="${esc(a.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2v8.6l3.8-3.8a1 1 0 0 1 1.4 0l2.3 2.3 3.3-3.3a1 1 0 0 1 1.4 0L19 14.6V7H5Zm4 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></svg>Ver las ${totalFotos(a)} fotos</button>`);
     const par = a.descripcion || [];
-    $("#v-detalle").innerHTML = (par.length ? `<p>${esc(par[0])}</p>` : "")
+    $("#v-detalle").innerHTML = (a.plano3d ? `<figure class="plano3d"><img src="${esc(a.plano3d)}" alt="Plano en 3D del ${esc(a.nombre)}" loading="lazy"><figcaption>Plano en 3D: así está distribuido el ${esc(a.nombre.charAt(0).toLowerCase() + a.nombre.slice(1))}</figcaption></figure>` : "")
+      + (par.length ? `<p>${esc(par[0])}</p>` : "")
       + (par.length > 1 ? `<details><summary>Leer la descripción completa</summary>${par.slice(1).map(x => `<p>${esc(x)}</p>`).join("")}</details>` : "")
       + ((a.camas || []).length ? `<h4>Dónde vas a dormir</h4><ul class="camas">${a.camas.map(([l, c]) => `<li><b>${esc(l)}</b>${esc(c)}</li>`).join("")}</ul>` : "")
       + ((a.notas || []).length ? `<h4>Ten en cuenta</h4><ul class="notas">${a.notas.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
@@ -1216,6 +1221,9 @@ const firebaseConfig = {
       }
     })
     .catch(() => {});
+
+  /* Enlace directo a un apartamento: countrysuitesbaq.com/?apto=5B */
+  { const ap = (params.get("apto") || "").toUpperCase(); if (ap && CONFIG.apartamentos.some(x => x.id === ap)) setTimeout(() => abrir(ap), 700); }
 })();
 </script>
 </body>
