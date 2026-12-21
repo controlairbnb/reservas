@@ -120,11 +120,11 @@ const menu = (texto) => ({
   tipo: 'lista', texto, boton: 'Ver opciones',
   secciones: [{ titulo: NEGOCIO, filas: [
     { id: 'res', titulo: 'Reservar fechas', desc: 'Mira qué está libre y cuánto sale' },
+    { id: 'hum', titulo: 'Hablar con una persona', desc: `Te atiende alguien del equipo (${horarioTxt})`.slice(0, 72) },
     { id: 'pre', titulo: 'Precios', desc: `${DESCUENTO}% menos que en Airbnb` },
     { id: 'emp', titulo: 'Empresas y convenios', desc: 'Pagan solo las noches que usan, con factura' },
     { id: 'rec', titulo: 'Recuperación de cirugía', desc: 'Apartamento 802 con ascensor' },
     { id: 'ubi', titulo: 'Ubicación y llegada', desc: 'Norte de Barranquilla' },
-    { id: 'hum', titulo: 'Hablar con una persona', desc: horarioTxt },
   ] }],
 });
 const txt = texto => ({ tipo: 'texto', texto });
@@ -143,7 +143,7 @@ export function intencion(texto) {
   const t = norm(texto);
   if (!t) return '';
   if (/^(menu|inicio|opciones|volver|0)$/.test(t)) return 'menu';
-  if (/asesor|persona|humano|alguien|hablar con|llamar|llamada|agente/.test(t)) return 'hum';
+  if (/asesor|\bpersona\b|humano|alguien|hablar con|llamar|llamada|agente|operador/.test(t)) return 'hum';
   if (/empresa|convenio|corporativ|factura|nit\b|equipo de trabajo|trabajadores|colaboradores/.test(t)) return 'emp';
   if (/cirug|recuper|clinica|postoperator|operaci|procedimiento|\b802\b|ascensor|lipo|mamoplast|abdominoplast/.test(t)) return 'rec';
   if (/precio|cuanto|valor|tarifa|cuesta|cobran|costo/.test(t)) return 'pre';
@@ -151,6 +151,7 @@ export function intencion(texto) {
   if (/reserv|disponib|libre|fecha|\d+\s*noches?|hospedar|quedar|alojamiento|apartamento|apto|estadia/.test(t)) return 'res';
   return '';
 }
+const PIDE_PERSONA = /\b(asesor|asesora|humano|agente|operador|operadora)\b|hablar con|persona real|^persona$|^una persona$|comunicar(me)? con|me (llaman|pueden llamar)/;
 const SALUDO = /^(hola|buen[oa]s?|buenas (tardes|noches|dias)|saludos|hey|hi|hello|info|informacion|que tal)\b/;
 
 /* =====================================================================
@@ -191,7 +192,7 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
   };
   const pedirFechas = (pre) => {
     s.paso = 'fechas'; delete s.llegada; delete s.salida;
-    out.push(txt((pre ? pre + '\n\n' : '') + '📅 ¿Qué fechas necesitas? Escríbeme la *llegada* y la *salida*, por ejemplo:\n• _20 al 23 de diciembre_\n• _15/01 al 18/01_\n• _llego mañana, 3 noches_'));
+    out.push(txt((pre ? pre + '\n\n' : '') + '📅 ¿Qué fechas necesitas? Escríbeme la *llegada* y la *salida*, por ejemplo:\n• _20 al 23 de diciembre_\n• _15/01 al 18/01_\n• _llego mañana, 3 noches_\n\n👤 Si prefieres que te atienda una persona, escribe *asesor*.'));
     return fin();
   };
   const pedirHuespedes = () => {
@@ -221,11 +222,14 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
         id: 'apto:' + a.id,
         titulo: `${a.id === '5B' ? 'Estudio 5B' : 'Apto ' + a.id} · ${money(a.precio * n)}`.slice(0, 24),
         desc: `${a.hab}, hasta ${a.huespedes}. En Airbnb ${money(a.airbnb * n)}`.slice(0, 72),
-      })) }],
+      })).concat([{ id: 'hum', titulo: 'Hablar con una persona', desc: 'Te ayuda alguien del equipo' }]) }],
     });
     out.push(txt(`Fotos de cada uno: ${WEB}`));
     return fin();
   };
+
+  /* Pedir una persona funciona en cualquier momento de la conversación */
+  if (texto && PIDE_PERSONA.test(t)) return aPersona('asesor');
 
   /* Respuestas a botones y listas */
   if (op === 'menu') return irMenu();
@@ -325,7 +329,7 @@ export function atender({ entrada, sesion, ahoraMs = Date.now(), disp = null }) 
     s.paso = 'menu';
     const fuera = enHorario(ahoraMs) ? '' : `\n\n🌙 Ahora el equipo está fuera de horario (${horarioTxt}), pero yo te ayudo con fechas, precios y tu solicitud de reserva.`;
     out.push(menu(primera
-      ? `¡Hola${nombreCorto ? ' ' + nombreCorto : ''}! 👋 Soy el asistente virtual de *${NEGOCIO}*: 6 apartamentos amoblados en el norte de Barranquilla. Reservando directo pagas *${DESCUENTO}% menos que en Airbnb*.${fuera}\n\n¿En qué te ayudo? 👇`
+      ? `¡Hola${nombreCorto ? ' ' + nombreCorto : ''}! 👋 Soy el asistente virtual de *${NEGOCIO}*: 6 apartamentos amoblados en el norte de Barranquilla. Reservando directo pagas *${DESCUENTO}% menos que en Airbnb*.${fuera}\n\n¿En qué te ayudo? 👇\n\n👤 Si prefieres que te atienda una persona, elige *Hablar con una persona* o escribe *asesor*.`
       : `¡Hola${nombreCorto ? ' ' + nombreCorto : ''}! 👋 ¿En qué te ayudo? 👇${fuera}`));
     return fin();
   }

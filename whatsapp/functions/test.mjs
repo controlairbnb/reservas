@@ -93,7 +93,8 @@ paso({ texto: 'hola, me voy a operar y busco donde recuperarme' });
 r = paso({ opcion: 'rec_res' });
 r = paso({ texto: '10 de enero, 2 semanas' });
 r = paso({ opcion: 'h2' });
-const f7 = r.respuestas[0].secciones[0].filas;
+const f7 = r.respuestas[0].secciones[0].filas.filter(x => x.id.startsWith('apto:'));
+assert.equal(r.respuestas[0].secciones[0].filas.at(-1).id, 'hum');
 assert.equal(f7.length, 1); assert.equal(f7[0].id, 'apto:802');
 paso({ opcion: 'apto:802' });
 r = paso({ texto: 'Marta Ruiz' });
@@ -148,3 +149,23 @@ assert.match(r.solicitud.mensaje, /@Acz111/);
 assert.equal(ses.paso, 'persona');
 
 console.log('Todas las pruebas pasaron ✔');
+
+// Hablar con una persona: visible y en cualquier paso
+{
+  ses = null;
+  let r = paso({ texto: 'Hola', perfil: 'Ana Ruiz' });
+  const filas = r.respuestas[0].secciones[0].filas.map(f => f.id);
+  assert.equal(filas[1], 'hum');
+  assert.match(r.respuestas[0].texto, /escribe \*asesor\*/);
+  r = paso({ opcion: 'res' });
+  assert.match(textoDe(r), /escribe \*asesor\*/);
+  r = paso({ texto: 'quiero hablar con un asesor' });
+  assert.match(textoDe(r), /persona del equipo|fuera de horario/);
+  assert.ok(r.lead);
+  ses = null;
+  paso({ texto: 'Hola' }); paso({ opcion: 'res' }); paso({ texto: '20 al 23 de diciembre' });
+  r = paso({ texto: 'para una persona' });
+  assert.ok(!r.lead, 'una persona como huésped no pide asesor');
+  assert.notEqual(intencion('somos 3 personas'), 'hum');
+  console.log('persona: ok');
+}
