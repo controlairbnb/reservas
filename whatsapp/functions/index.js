@@ -103,7 +103,7 @@ export function cuerpoIA({ sistema, mensaje }, modelo = MODELO_IA) {
 async function consultarIA(texto, sesion, ahoraMs) {
   const t0 = Date.now();
   try {
-    const ctrl = new AbortController(); const reloj = setTimeout(() => ctrl.abort(), 7000);
+    const ctrl = new AbortController(); const reloj = setTimeout(() => ctrl.abort(), 9000);
     const r = await fetch(`https://aiplatform.googleapis.com/v1/projects/${PROYECTO}/locations/global/publishers/google/models/${MODELO_IA}:generateContent`, {
       method: 'POST', headers: { Authorization: 'Bearer ' + await tokenGoogle(), 'Content-Type': 'application/json' },
       body: JSON.stringify(cuerpoIA(promptIA({ texto, sesion, ahoraMs }))), signal: ctrl.signal,
