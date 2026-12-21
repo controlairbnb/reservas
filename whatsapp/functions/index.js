@@ -96,7 +96,7 @@ export function cuerpoIA({ sistema, mensaje }, modelo = MODELO_IA) {
   return {
     systemInstruction: { parts: [{ text: sistema }] },
     contents: [{ role: 'user', parts: [{ text: mensaje }] }],
-    generationConfig: { temperature: 0.4, maxOutputTokens: 700, responseMimeType: 'application/json', responseSchema: ESQUEMA_IA,
+    generationConfig: { temperature: 0.4, maxOutputTokens: 2048, responseMimeType: 'application/json', responseSchema: ESQUEMA_IA,
       ...(/2\.5/.test(modelo) ? { thinkingConfig: { thinkingBudget: 0 } } : /gemini-3/.test(modelo) ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) },
   };
 }
