@@ -157,7 +157,12 @@ h2.grande::after { content: ""; display: block; width: 56px; height: 2px; backgr
 .sello.libre { background: var(--libre); color: var(--noche); }
 .sello.ocupado { background: rgba(15,59,58,0.85); }
 .tarjeta h3 { margin: 18px 0 4px; font-family: var(--titulos); font-size: 23px; font-weight: 600; color: var(--noche); }
-.tarjeta .resumen { margin: 0 0 10px; color: var(--gris); font-size: 16px; }
+.tarjeta .resumen { margin: 0 0 6px; color: var(--gris); font-size: 16px; }
+.nombre-apto { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-decoration-color .15s; }
+.nombre-apto:hover { text-decoration-color: var(--laton); }
+.nombre-apto:focus-visible, .ver-detalle:focus-visible { outline: 2px solid var(--mar); outline-offset: 3px; border-radius: 2px; }
+.ver-detalle { all: unset; cursor: pointer; width: fit-content; margin: 0 0 12px; color: var(--mar); font-weight: 600; font-size: 15px; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.ver-detalle:hover { color: var(--noche); }
 .detalle { margin: 16px 0 6px; }
 .detalle .plano3d { margin: 0 0 16px; background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); padding: 10px; }
 .detalle .plano3d img { display: block; width: 100%; max-width: 100%; height: auto; }
@@ -911,8 +916,9 @@ const firebaseConfig = {
       }
       return `<article class="tarjeta">
         ${foto}
-        <h3>${esc(a.nombre)}</h3>
+        <h3><button class="nombre-apto" type="button" data-abrir="${esc(a.id)}">${esc(a.nombre)}</button></h3>
         <p class="resumen">${esc(a.resumen + cap)}</p>
+        <button class="ver-detalle" type="button" data-abrir="${esc(a.id)}">${a.plano3d ? "Ver fotos, detalles y plano 3D" : "Ver fotos y detalles"}</button>
         ${a.amenidades.length ? `<ul class="amenidades">${a.amenidades.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         <div class="pie">
           <div class="precio">${a.precioAirbnb ? `<span class="antes">En Airbnb <s class="num">${cop(a.precioAirbnb)}</s></span>` : ""}<b class="num">${cop(a.precio)}</b><small>por noche, reservando aquí</small></div>
@@ -994,6 +1000,7 @@ const firebaseConfig = {
     else demo.hidden = true;
     pintarCalendario();
     if (typeof ventana.showModal === "function") ventana.showModal(); else ventana.setAttribute("open", "");
+    $$(".cuerpo, .cuerpo > *", ventana).forEach(el => { el.scrollTop = 0; });
     $("#v-cerrar").focus();
   }
   function cerrar() { if (ventana.open) ventana.close(); }
