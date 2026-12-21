@@ -1,6 +1,6 @@
 // Pruebas de la conversación sin Firebase ni WhatsApp: node test.mjs
 import assert from 'node:assert/strict';
-import { atender, leerFechas, leerHuespedes, intencion } from './bot.js';
+import { atender, leerFechas, leerHuespedes, intencion, usarIA, promptIA, limpiarIA, CONOCIMIENTO } from './bot.js';
 
 const HOY = '2026-12-15';
 const MS = Date.parse('2026-12-15T15:00:00Z');        // 10:00 a. m. en Bogotá
@@ -36,7 +36,7 @@ assert.match(r.respuestas[0].texto, /10% menos/);
 
 // 2. Reservar con fechas y huéspedes
 r = paso({ opcion: 'res' });
-assert.match(textoDe(r), /Qué fechas/);
+assert.match(textoDe(r), /qué fechas/i);
 r = paso({ texto: '20 al 23 de diciembre' });
 assert.match(textoDe(r), /3 noches/);
 r = paso({ opcion: 'h4' });
@@ -160,7 +160,7 @@ console.log('Todas las pruebas pasaron ✔');
   r = paso({ opcion: 'res' });
   assert.match(textoDe(r), /escribe \*asesor\*/);
   r = paso({ texto: 'quiero hablar con un asesor' });
-  assert.match(textoDe(r), /persona del equipo|fuera de horario/);
+  assert.match(textoDe(r), /alguien del equipo|fuera de horario/);
   assert.ok(r.lead);
   ses = null;
   paso({ texto: 'Hola' }); paso({ opcion: 'res' }); paso({ texto: '20 al 23 de diciembre' });
@@ -168,4 +168,56 @@ console.log('Todas las pruebas pasaron ✔');
   assert.ok(!r.lead, 'una persona como huésped no pide asesor');
   assert.notEqual(intencion('somos 3 personas'), 'hum');
   console.log('persona: ok');
+}
+
+// Inteligencia artificial: cuándo se consulta y cómo se usa lo que devuelve
+{
+  assert.equal(usarIA({ texto: 'hola' }, null, MS), false, 'un saludo no gasta IA');
+  assert.equal(usarIA({ texto: '¿aceptan mascotas?' }, null, MS), 'primero');
+  assert.equal(usarIA({ opcion: 'res' }, null, MS), false);
+  assert.equal(usarIA({ texto: 'el finde' }, { paso: 'fechas' }, MS), 'si_falla');
+  assert.equal(usarIA({ texto: 'Ana Pérez' }, { paso: 'nombre' }, MS), false);
+  assert.equal(usarIA({ texto: 'hola?' }, { paso: 'persona', pausaHasta: MS + 1000 }, MS), false, 'callado mientras atiende una persona');
+  assert.match(CONOCIMIENTO, /mascotas/); assert.match(CONOCIMIENTO, /\$161\.000/);
+  const pr = promptIA({ texto: 'tienen parqueadero?', sesion: { paso: 'menu', hist: [{ r: 'c', t: 'hola' }, { r: 'a', t: '¡Hola!' }] }, ahoraMs: MS });
+  assert.match(pr.sistema, /Hoy es 2026-12-15/); assert.match(pr.mensaje, /Cliente: hola/); assert.match(pr.mensaje, /tienen parqueadero/);
+  // limpieza: fechas inválidas o pasadas se descartan, apto se normaliza
+  assert.deepEqual(limpiarIA({ accion: 'reservar', respuesta: '', llegada: '2026-12-10', salida: '2026-12-12', huespedes: 40, apto: 'apto 4b' }, HOY), { accion: 'reservar', respuesta: '', apto: '4B' });
+  assert.equal(limpiarIA({ accion: 'inventada', respuesta: 'x' }, HOY).accion, 'responder');
+
+  const pasoIA = (texto, ia, ms = MS, disp = null) => { const r = atender({ entrada: { tel, texto, ia }, sesion: ses, ahoraMs: ms, disp }); ses = r.sesion; return r; };
+  // pregunta libre en el primer mensaje: responde la IA y muestra el menú
+  ses = null;
+  let r = pasoIA('¿aceptan mascotas?', { accion: 'responder', respuesta: 'Sí, se admiten mascotas 🐶 ¿Para qué fechas sería?' });
+  assert.match(r.respuestas[0].texto, /^¡Hola! 👋 Sí, se admiten mascotas/);
+  assert.equal(r.respuestas[1].tipo, 'lista'); assert.equal(ses.paso, 'menu');
+  // reservar con fechas en lenguaje libre que el lector fijo no entiende
+  r = pasoIA('quiero el 6 desde el próximo viernes hasta el domingo, somos 5', { accion: 'reservar', respuesta: '', llegada: '2026-12-18', salida: '2026-12-20', huespedes: 5, apto: '6' });
+  assert.equal(r.respuestas[0].tipo, 'lista');
+  assert.deepEqual(r.respuestas[0].secciones[0].filas.filter(f => f.id.startsWith('apto:')).map(f => f.id), ['apto:6']);
+  // en la lista, elige escribiendo
+  r = pasoIA('me quedo con ese', { accion: 'reservar', respuesta: '', apto: '6' });
+  assert.match(textoDe(r), /Buena elección/); assert.equal(ses.paso, 'nombre');
+  // pasos de fechas: el lector fijo falla y la IA rescata
+  ses = null; paso({ texto: 'hola' }); paso({ opcion: 'res' });
+  r = paso({ texto: 'el puente de reyes' });
+  assert.ok(r.dudoso, 'marca que no entendió');
+  r = pasoIA('el puente de reyes', { accion: 'reservar', respuesta: '', llegada: '2027-01-08', salida: '2027-01-11' });
+  assert.match(textoDe(r), /3 noches/); assert.equal(ses.paso, 'huespedes');
+  // pregunta en medio de un paso: contesta y vuelve a preguntar
+  r = pasoIA('¿hay parqueadero?', { accion: 'responder', respuesta: 'En el Caridi hay parqueadero techado según disponibilidad.' });
+  assert.match(textoDe(r), /parqueadero techado/); assert.match(textoDe(r), /cuántas personas/); assert.equal(ses.paso, 'huespedes');
+  // la IA pide persona
+  ses = null;
+  r = pasoIA('me cobraron doble la reserva de la semana pasada', { accion: 'persona', respuesta: 'Qué pena contigo, ya lo revisa alguien del equipo.' });
+  assert.ok(r.lead); assert.equal(ses.paso, 'persona');
+  // precios por la IA usa el texto fijo de precios
+  ses = null;
+  r = pasoIA('cuánto me sale más o menos', { accion: 'precios', respuesta: '' });
+  assert.match(textoDe(r), /Precios por noche/);
+  // sin IA (falló o tardó): se comporta como antes
+  ses = null;
+  r = atender({ entrada: { tel, texto: 'Hola, quiero información sobre los apartamentos de Country Suites.' }, sesion: null, ahoraMs: MS });
+  assert.match(r.respuestas[0].texto, /asistente virtual/);
+  console.log('IA: ok');
 }

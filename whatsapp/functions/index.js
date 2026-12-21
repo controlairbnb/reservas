@@ -13,7 +13,7 @@ import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import crypto from 'node:crypto';
-import { atender } from './bot.js';
+import { atender, usarIA, promptIA, ESQUEMA_IA } from './bot.js';
 
 initializeApp();
 const db = getFirestore();
@@ -81,6 +81,43 @@ async function guardarSolicitud(sol) {
   return nombre.split('/').pop().slice(0, 6).toUpperCase();
 }
 
+/* ---------- Gemini (Vertex AI) con la cuenta de servicio de la función: sin claves guardadas ---------- */
+const PROYECTO = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || 'nexora-pos-4bc3b';
+export const MODELO_IA = process.env.CS_MODELO || 'gemini-2.5-flash';
+let TOKEN = { v: '', hasta: 0 };
+async function tokenGoogle() {
+  if (TOKEN.v && Date.now() < TOKEN.hasta - 60000) return TOKEN.v;
+  const r = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', { headers: { 'Metadata-Flavor': 'Google' } });
+  const j = await r.json();
+  TOKEN = { v: j.access_token, hasta: Date.now() + (j.expires_in || 0) * 1000 };
+  return TOKEN.v;
+}
+export function cuerpoIA({ sistema, mensaje }, modelo = MODELO_IA) {
+  return {
+    systemInstruction: { parts: [{ text: sistema }] },
+    contents: [{ role: 'user', parts: [{ text: mensaje }] }],
+    generationConfig: { temperature: 0.4, maxOutputTokens: 700, responseMimeType: 'application/json', responseSchema: ESQUEMA_IA,
+      ...(/2\.5/.test(modelo) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+  };
+}
+async function consultarIA(texto, sesion, ahoraMs) {
+  const t0 = Date.now();
+  try {
+    const ctrl = new AbortController(); const reloj = setTimeout(() => ctrl.abort(), 7000);
+    const r = await fetch(`https://aiplatform.googleapis.com/v1/projects/${PROYECTO}/locations/global/publishers/google/models/${MODELO_IA}:generateContent`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + await tokenGoogle(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpoIA(promptIA({ texto, sesion, ahoraMs }))), signal: ctrl.signal,
+    });
+    clearTimeout(reloj);
+    if (!r.ok) { logger.warn('Gemini respondió ' + r.status, (await r.text().catch(() => '')).slice(0, 600)); return null; }
+    const j = await r.json();
+    const out = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(x => x.text || '').join('');
+    const ia = JSON.parse(out);
+    logger.info('IA', { ms: Date.now() - t0, accion: ia.accion });
+    return ia;
+  } catch (e) { logger.warn('Gemini no respondió a tiempo o falló', String(e), Date.now() - t0); return null; }
+}
+
 /* ---------- un mensaje de un cliente ---------- */
 const SES = clave => db.collection('cs_waSesiones').doc(String(clave).replace(/[^A-Za-z0-9._-]/g, ''));
 async function atenderCliente(e) {
@@ -88,8 +125,22 @@ async function atenderCliente(e) {
   const snap = await ref.get();
   const sesion = snap.exists ? snap.data() : null;
   if (e.id && sesion && (sesion.vistos || []).includes(e.id)) return [];           // YCloud reintentó el mismo aviso
-  const r = atender({ entrada: e, sesion, ahoraMs: Date.now(), disp: await disponibilidad() });
-  const nueva = { ...r.sesion, vistos: [...((sesion && sesion.vistos) || []), e.id].filter(Boolean).slice(-20) };
+  const ahora = Date.now(), disp = await disponibilidad();
+  const modo = usarIA(e, sesion, ahora);
+  let r;
+  if (modo === 'primero') {
+    const ia = await consultarIA(e.texto, sesion, ahora);
+    r = atender({ entrada: ia ? { ...e, ia } : e, sesion, ahoraMs: ahora, disp });
+  } else {
+    r = atender({ entrada: e, sesion, ahoraMs: ahora, disp });
+    if (modo === 'si_falla' && r.dudoso) {
+      const ia = await consultarIA(e.texto, sesion, ahora);
+      if (ia) r = atender({ entrada: { ...e, ia }, sesion, ahoraMs: ahora, disp });
+    }
+  }
+  const dijo = e.texto ? [{ r: 'c', t: String(e.texto).slice(0, 400) }] : e.opcion ? [{ r: 'c', t: '[eligió la opción ' + e.opcion + ']' }] : [];
+  const hist = [...((sesion && sesion.hist) || []), ...dijo, ...r.respuestas.map(m => ({ r: 'a', t: String(m.texto || '').slice(0, 400) }))].slice(-14);
+  const nueva = { ...r.sesion, hist, vistos: [...((sesion && sesion.vistos) || []), e.id].filter(Boolean).slice(-20) };
   await ref.set(nueva);
   if (r.solicitud) {
     const codigo = await guardarSolicitud(r.solicitud);
@@ -134,7 +185,9 @@ export async function procesar(ev) {
     if (digitos(m.from) === NUMERO && clave && !esAutomatico(m.text && m.text.body)) {
       const ref = SES(clave), snap = await ref.get();
       const r = atender({ entrada: { tel: digitos(m.to), eco: true }, sesion: snap.exists ? snap.data() : null, ahoraMs: Date.now() });
-      await ref.set({ ...r.sesion, vistos: (snap.exists && snap.get('vistos')) || [] });
+      const texto = String((m.text && m.text.body) || '').slice(0, 400);
+      const hist = [...((snap.exists && snap.get('hist')) || []), ...(texto ? [{ r: 'a', t: '(persona del equipo) ' + texto }] : [])].slice(-14);
+      await ref.set({ ...r.sesion, hist, vistos: (snap.exists && snap.get('vistos')) || [] });
     }
   }
 }
