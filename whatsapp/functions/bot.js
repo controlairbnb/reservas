@@ -33,6 +33,38 @@ export const fechaTxt = f => { const d = new Date(f + 'T12:00:00Z'); return `${D
 export const enHorario = ms => { const { min } = ahoraBog(ms); return min >= ABRE && min < CIERRA; };
 const horarioTxt = 'de 7:00 a. m. a 9:00 p. m., todos los días';
 
+/* ---------- idioma (español / inglés) y moneda del cliente ---------- */
+const EN_RX = /\b(hi|hello|good (morning|afternoon|evening)|how much|price|prices|rate|rates|available|availability|book|booking|apartment|apartments|studio|night|nights|people|guests|we are|we re|i m|i am|i would|i d|would like|looking for|do you|can i|can you|is it|is there|are there|please|thanks|thank you|carnival|check in|check out|the|and|with|for|from|what|which|where|when|how|need|want|stay)\b/g;
+const ES_RX = /\b(hola|buen[oa]s?|precio|precios|cuanto|cuesta|disponible|disponibilidad|reservar|reserva|apartamento|apartamentos|apartaestudio|noche|noches|personas|huespedes|somos|quiero|quisiera|necesito|para|por favor|gracias|carnaval|llegada|salida|el|la|los|las|que|con|del|de|una|un|y|en|me|mi|tienen|hay|como|donde|cuando)\b/g;
+/* 'en' si el mensaje está claramente en inglés; 'es' si está en español; si no se sabe, se queda el de antes */
+export function detectarIdioma(texto, previo = '') {
+  const t = norm(texto).replace(/'/g, ' ');
+  if (!t) return previo || 'es';
+  const en = (t.match(EN_RX) || []).length, es = (t.match(ES_RX) || []).length;
+  if (en > es) return 'en';
+  if (es > en) return 'es';
+  return previo || 'es';
+}
+/* Pesos por dólar y por euro, aproximados (TRM del 21 de diciembre de 2026). Solo para mostrar equivalencias. */
+export const TASAS = { USD: 3470, EUR: 3705 };
+/* Moneda de referencia del cliente: España (+34) en euros; EE. UU. y Canadá (+1) o quien escribe en inglés, en dólares */
+export function monedaCliente(tel, idioma = 'es') {
+  const t = String(tel || '').replace(/\D/g, '');
+  if (/^34\d{9}$/.test(t)) return 'EUR';
+  if (/^1\d{10}$/.test(t)) return 'USD';
+  return idioma === 'en' ? 'USD' : '';
+}
+/* "$161.000" -> "$161.000 COP (≈ US$46)" o "(≈ 43 €)" */
+export function conEquivalente(texto, moneda) {
+  if (!moneda || !TASAS[moneda]) return texto;
+  return String(texto).replace(/\$(\d{1,3}(?:\.\d{3})+)(?![\d.])/g, (m, n) => {
+    const v = Number(n.replace(/\./g, ''));
+    if (v < 20000) return m;
+    const x = Math.round(v / TASAS[moneda]);
+    return `${m} COP (≈ ${moneda === 'USD' ? 'US$' + x : x + ' €'})`;
+  });
+}
+
 /* ---------- fechas en español ---------- */
 const MES_RX = '(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*';
 const MES_N = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12 };
@@ -219,7 +251,7 @@ export function usarIA(entrada, sesion, ahoraMs = Date.now()) {
 }
 
 /* Instrucciones y mensaje para la IA (sin llamar a nada) */
-export function promptIA({ texto, sesion, ahoraMs = Date.now() }) {
+export function promptIA({ texto, sesion, ahoraMs = Date.now(), idioma = 'es' }) {
   const s = sesion || { paso: 'nuevo' };
   const hoy = ahoraBog(ahoraMs).fecha;
   const sistema = `Eres el asistente de WhatsApp de ${NEGOCIO}, apartamentos amoblados en el norte de Barranquilla. Escribes como una persona amable del equipo: cálida, cercana y breve, en español de Colombia. Tutea, salvo que el cliente escriba de usted. Máximo tres frases cortas y como mucho un emoji. No suenes a robot, no uses listas largas y no repitas el nombre del negocio en cada mensaje.
@@ -245,7 +277,7 @@ Devuelve un JSON con:
 Información de ${NEGOCIO}:
 ${CONOCIMIENTO}
 
-Momento de la conversación: ${PASO_TXT(s)}`;
+Momento de la conversación: ${PASO_TXT(s)}${idioma === 'en' ? '\n\nIMPORTANTE: el cliente escribe en inglés. Escribe "respuesta" en inglés natural y amable (los precios están en pesos colombianos, COP).' : ''}`;
   const hist = (s.hist || []).slice(-10).map(h => (h.r === 'c' ? 'Cliente: ' : 'Asistente: ') + String(h.t || '').slice(0, 400)).join('\n');
   const mensaje = (hist ? `Conversación hasta ahora:\n${hist}\n\n` : '') + `Nuevo mensaje del cliente:\n${String(texto).slice(0, 1500)}`;
   return { sistema, mensaje };

@@ -1,6 +1,6 @@
 // Pruebas de la conversación sin Firebase ni WhatsApp: node test.mjs
 import assert from 'node:assert/strict';
-import { atender, leerFechas, leerHuespedes, intencion, usarIA, promptIA, limpiarIA, CONOCIMIENTO } from './bot.js';
+import { atender, leerFechas, leerHuespedes, intencion, usarIA, promptIA, limpiarIA, CONOCIMIENTO, detectarIdioma, monedaCliente, conEquivalente } from './bot.js';
 
 const HOY = '2026-12-15';
 const MS = Date.parse('2026-12-15T15:00:00Z');        // 10:00 a. m. en Bogotá
@@ -220,4 +220,24 @@ console.log('Todas las pruebas pasaron ✔');
   r = atender({ entrada: { tel, texto: 'Hola, quiero información sobre los apartamentos de Country Suites.' }, sesion: null, ahoraMs: MS });
   assert.match(r.respuestas[0].texto, /asistente virtual/);
   console.log('IA: ok');
+}
+
+/* ---------- idioma y moneda ---------- */
+{
+  assert.equal(detectarIdioma('Hi! How much for 4 people in February?'), 'en');
+  assert.equal(detectarIdioma('Do you have availability for Carnival?'), 'en');
+  assert.equal(detectarIdioma('Hola, cuánto cuesta?'), 'es');
+  assert.equal(detectarIdioma('Hi, quiero reservar'), 'es');
+  assert.equal(detectarIdioma('ok', 'en'), 'en');                 // si no se sabe, sigue el de antes
+  assert.equal(detectarIdioma('8', 'en'), 'en');
+  assert.equal(monedaCliente('34612345678'), 'EUR');
+  assert.equal(monedaCliente('13475551234'), 'USD');
+  assert.equal(monedaCliente('573001234567', 'en'), 'USD');
+  assert.equal(monedaCliente('573001234567'), '');
+  assert.equal(conEquivalente('*$287.000*', 'USD'), '*$287.000 COP (≈ US$83)*');
+  assert.equal(conEquivalente('$287.000', 'EUR'), '$287.000 COP (≈ 77 €)');
+  assert.equal(conEquivalente('$287.000', ''), '$287.000');
+  assert.match(promptIA({ texto: 'hi', sesion: null, idioma: 'en' }).sistema, /escribe en inglés/);
+  assert.doesNotMatch(promptIA({ texto: 'hola', sesion: null }).sistema, /escribe en inglés/);
+  console.log('idioma: ok');
 }

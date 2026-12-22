@@ -13,7 +13,7 @@ import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import crypto from 'node:crypto';
-import { atender, usarIA, promptIA, ESQUEMA_IA } from './bot.js';
+import { atender, usarIA, promptIA, ESQUEMA_IA, detectarIdioma, monedaCliente, conEquivalente } from './bot.js';
 
 initializeApp();
 const db = getFirestore();
@@ -92,30 +92,61 @@ async function tokenGoogle() {
   TOKEN = { v: j.access_token, hasta: Date.now() + (j.expires_in || 0) * 1000 };
   return TOKEN.v;
 }
-export function cuerpoIA({ sistema, mensaje }, modelo = MODELO_IA) {
+export function cuerpoIA({ sistema, mensaje }, modelo = MODELO_IA, esquema = ESQUEMA_IA) {
   return {
     systemInstruction: { parts: [{ text: sistema }] },
     contents: [{ role: 'user', parts: [{ text: mensaje }] }],
-    generationConfig: { temperature: 0.4, maxOutputTokens: 2048, responseMimeType: 'application/json', responseSchema: ESQUEMA_IA,
+    generationConfig: { temperature: 0.4, maxOutputTokens: 2048, responseMimeType: 'application/json', responseSchema: esquema,
       ...(/2\.5/.test(modelo) ? { thinkingConfig: { thinkingBudget: 0 } } : /gemini-3/.test(modelo) ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) },
   };
 }
-async function consultarIA(texto, sesion, ahoraMs) {
+async function gemini(cuerpo, etiqueta) {
   const t0 = Date.now();
   try {
     const ctrl = new AbortController(); const reloj = setTimeout(() => ctrl.abort(), 9000);
     const r = await fetch(`https://aiplatform.googleapis.com/v1/projects/${PROYECTO}/locations/global/publishers/google/models/${MODELO_IA}:generateContent`, {
       method: 'POST', headers: { Authorization: 'Bearer ' + await tokenGoogle(), 'Content-Type': 'application/json' },
-      body: JSON.stringify(cuerpoIA(promptIA({ texto, sesion, ahoraMs }))), signal: ctrl.signal,
+      body: JSON.stringify(cuerpo), signal: ctrl.signal,
     });
     clearTimeout(reloj);
-    if (!r.ok) { logger.warn('Gemini respondió ' + r.status, (await r.text().catch(() => '')).slice(0, 600)); return null; }
+    if (!r.ok) { logger.warn('Gemini respondió ' + r.status + ' (' + etiqueta + ')', (await r.text().catch(() => '')).slice(0, 600)); return null; }
     const j = await r.json();
     const out = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(x => x.text || '').join('');
-    const ia = JSON.parse(out);
-    logger.info('IA', { ms: Date.now() - t0, accion: ia.accion });
-    return ia;
-  } catch (e) { logger.warn('Gemini no respondió a tiempo o falló', String(e), Date.now() - t0); return null; }
+    const res = JSON.parse(out);
+    logger.info(etiqueta, { ms: Date.now() - t0, accion: res.accion });
+    return res;
+  } catch (e) { logger.warn('Gemini no respondió a tiempo o falló (' + etiqueta + ')', String(e), Date.now() - t0); return null; }
+}
+const consultarIA = (texto, sesion, ahoraMs, idioma) => gemini(cuerpoIA(promptIA({ texto, sesion, ahoraMs, idioma })), 'IA');
+
+/* ---------- respuestas en inglés: se traducen al final, con los mismos límites de WhatsApp ---------- */
+export const ESQUEMA_TRAD = { type: 'OBJECT', properties: { t: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['t'] };
+export const SISTEMA_TRAD = `You translate WhatsApp messages from a short-stay apartment business in Barranquilla, Colombia (Country Suites) from Spanish into natural, warm, concise English for a guest.
+Rules:
+- You receive a JSON array of items {s, max}. Return {"t": [...]} with exactly one translation per item, same order.
+- Keep WhatsApp formatting exactly: *bold*, line breaks, bullets (•), emojis, URLs, codes and numbers.
+- "Apartamento 4" -> "Apartment 4"; "Apartaestudio 5B" -> "Studio 5B". Keep building names (Caridi, Blue 75).
+- Amounts like "$161.000 COP (≈ US$46)" are Colombian pesos: write "COP 161,000 (≈ US$46)". Never change the numbers.
+- When a message gives opening hours, say they are Colombia time.
+- Each translation must not exceed its "max" characters. Button and menu titles must stay short.
+- If an item is already in English, return it unchanged.`;
+export async function traducir(respuestas) {
+  const items = [];
+  const add = (v, max, set) => { if (v && String(v).trim()) items.push({ s: String(v), max, set }); };
+  for (const m of respuestas) {
+    add(m.texto, 4096, x => { m.texto = x; });
+    (m.botones || []).forEach(b => add(b.titulo, 20, x => { b.titulo = x; }));
+    if (m.boton) add(m.boton, 20, x => { m.boton = x; });
+    (m.secciones || []).forEach(sc => {
+      add(sc.titulo, 24, x => { sc.titulo = x; });
+      (sc.filas || []).forEach(f => { add(f.titulo, 24, x => { f.titulo = x; }); add(f.desc, 72, x => { f.desc = x; }); });
+    });
+  }
+  if (!items.length) return respuestas;
+  const res = await gemini(cuerpoIA({ sistema: SISTEMA_TRAD, mensaje: JSON.stringify(items.map(({ s, max }) => ({ s, max }))) }, MODELO_IA, ESQUEMA_TRAD), 'Traducción');
+  if (!res || !Array.isArray(res.t) || res.t.length !== items.length) return respuestas;   // si falla, sale en español
+  items.forEach((it, i) => { const x = String(res.t[i] || '').trim(); if (x) it.set(x.slice(0, it.max)); });
+  return respuestas;
 }
 
 /* ---------- un mensaje de un cliente ---------- */
@@ -126,28 +157,38 @@ async function atenderCliente(e) {
   const sesion = snap.exists ? snap.data() : null;
   if (e.id && sesion && (sesion.vistos || []).includes(e.id)) return [];           // YCloud reintentó el mismo aviso
   const ahora = Date.now(), disp = await disponibilidad();
-  const modo = usarIA(e, sesion, ahora);
+  const idioma = e.texto ? detectarIdioma(e.texto, sesion && sesion.idioma) : ((sesion && sesion.idioma) || 'es');
+  let modo = usarIA(e, sesion, ahora);
+  if (idioma === 'en' && modo === 'si_falla') modo = 'primero';                    // las fechas en inglés las entiende la IA
   let r;
   if (modo === 'primero') {
-    const ia = await consultarIA(e.texto, sesion, ahora);
+    const ia = await consultarIA(e.texto, sesion, ahora, idioma);
     r = atender({ entrada: ia ? { ...e, ia } : e, sesion, ahoraMs: ahora, disp });
   } else {
     r = atender({ entrada: e, sesion, ahoraMs: ahora, disp });
     if (modo === 'si_falla' && r.dudoso) {
-      const ia = await consultarIA(e.texto, sesion, ahora);
+      const ia = await consultarIA(e.texto, sesion, ahora, idioma);
       if (ia) r = atender({ entrada: { ...e, ia }, sesion, ahoraMs: ahora, disp });
     }
   }
+  const moneda = monedaCliente(e.tel, idioma);
+  if (r.solicitud) {
+    const codigoTxt = idioma === 'en' ? 'Your request code' : 'Código de tu solicitud';
+    r.codigoTxt = codigoTxt;
+    if (idioma === 'en') r.solicitud.mensaje = ('Cliente escribe en inglés: contestarle en inglés. ' + (r.solicitud.mensaje || '')).trim().slice(0, 500);
+  }
+  r.respuestas.forEach(m => { if (m.texto) m.texto = conEquivalente(m.texto, moneda); });
+  if (idioma === 'en') await traducir(r.respuestas);
   const dijo = e.texto ? [{ r: 'c', t: String(e.texto).slice(0, 400) }] : e.opcion ? [{ r: 'c', t: '[eligió la opción ' + e.opcion + ']' }] : [];
   const hist = [...((sesion && sesion.hist) || []), ...dijo, ...r.respuestas.map(m => ({ r: 'a', t: String(m.texto || '').slice(0, 400) }))].slice(-14);
-  const nueva = { ...r.sesion, hist, vistos: [...((sesion && sesion.vistos) || []), e.id].filter(Boolean).slice(-20) };
+  const nueva = { ...r.sesion, idioma, hist, vistos: [...((sesion && sesion.vistos) || []), e.id].filter(Boolean).slice(-20) };
   await ref.set(nueva);
   if (r.solicitud) {
     const codigo = await guardarSolicitud(r.solicitud);
     await db.collection('cs_solicitudes').add({ ...r.solicitud, codigo: codigo || '', guardadaEnPagina: !!codigo, creado: Date.now() });
-    if (codigo && r.respuestas.length) r.respuestas[r.respuestas.length - 1].texto += `\n\nCódigo de tu solicitud: *${codigo}*`;
+    if (codigo && r.respuestas.length) r.respuestas[r.respuestas.length - 1].texto += `\n\n${r.codigoTxt || 'Código de tu solicitud'}: *${codigo}*`;
   }
-  if (r.lead) await db.collection('cs_leads').add({ ...r.lead, creado: Date.now() });
+  if (r.lead) await db.collection('cs_leads').add({ ...r.lead, idioma, creado: Date.now() });
   for (const m of r.respuestas) {
     const ok = await llamarYC('/whatsapp/messages/sendDirectly', aYCloud(e, m));
     if (!ok && m.tipo !== 'texto') await llamarYC('/whatsapp/messages/sendDirectly', aYCloud(e, { tipo: 'texto', texto: m.texto }));  // respaldo: el mismo texto sin botones
@@ -187,7 +228,7 @@ export async function procesar(ev) {
       const r = atender({ entrada: { tel: digitos(m.to), eco: true }, sesion: snap.exists ? snap.data() : null, ahoraMs: Date.now() });
       const texto = String((m.text && m.text.body) || '').slice(0, 400);
       const hist = [...((snap.exists && snap.get('hist')) || []), ...(texto ? [{ r: 'a', t: '(persona del equipo) ' + texto }] : [])].slice(-14);
-      await ref.set({ ...r.sesion, hist, vistos: (snap.exists && snap.get('vistos')) || [] });
+      await ref.set({ ...r.sesion, idioma: (snap.exists && snap.get('idioma')) || 'es', hist, vistos: (snap.exists && snap.get('vistos')) || [] });
     }
   }
 }
