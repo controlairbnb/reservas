@@ -799,7 +799,7 @@ const firebaseConfig = {
   function preguntas() {
     const p = CONFIG.descuentoDirecto;
     const horario = (CONFIG.horaLlegada && CONFIG.horaSalida)
-      ? `La llegada es desde las ${CONFIG.horaLlegada} y la salida hasta las ${CONFIG.horaSalida}. Si necesitas llegar antes o salir más tarde, pregúntanos y lo revisamos según la ocupación.`
+      ? `La llegada es desde las ${CONFIG.horaLlegada} y la salida hasta las ${CONFIG.horaSalida}. En el edificio Caridi la llegada es autónoma: las llaves quedan en una caja de seguridad y te enviamos las indicaciones cuando la reserva queda confirmada. En el 802 la llegada se coordina con el personal del edificio. Si necesitas llegar antes o salir más tarde, pregúntanos y lo revisamos según la ocupación.`
       : "Te los confirmamos con la reserva. Si necesitas llegar antes o salir más tarde, pregúntanos y lo revisamos según la ocupación.";
     const lista = [
       ["¿La reserva queda confirmada al enviar la solicitud?", "No. Primero revisamos que las fechas sigan libres y te escribimos por WhatsApp. La reserva queda en firme cuando recibimos el pago."],
