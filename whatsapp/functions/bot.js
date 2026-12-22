@@ -183,7 +183,7 @@ export function intencion(texto) {
   if (/reserv|disponib|libre|fecha|\d+\s*noches?|hospedar|quedar|alojamiento|apartamento|apto|estadia/.test(t)) return 'res';
   return '';
 }
-const PIDE_PERSONA = /\b(asesor|asesora|humano|agente|operador|operadora)\b|hablar con|persona real|^persona$|^una persona$|comunicar(me)? con|me (llaman|pueden llamar)/;
+const PIDE_PERSONA = /\b(asesor|asesora|humano|agente|operador|operadora|agent|human|representative)\b|hablar con|persona real|^persona$|^una persona$|comunicar(me)? con|me (llaman|pueden llamar)|talk to (a |an |someone|somebody|a person)|speak (to|with) (a |someone|somebody)|^(a )?person$|call me/;
 const SALUDO = /^(hola|buen[oa]s?|buenas (tardes|noches|dias)|saludos|hey|hi|hello|info|informacion|que tal)\b/;
 
 
@@ -270,7 +270,7 @@ Devuelve un JSON con:
   "saludo": solo saluda o pide información general sin nada concreto.
   "menu": pide ver las opciones.
 - respuesta: el texto para el cliente (vacío si no hace falta).
-- llegada y salida: fechas AAAA-MM-DD si las dio. Hoy es ${hoy} (${fechaTxt(hoy)}). Si dice "mañana" o un día sin año, usa la fecha futura más cercana. Si solo dice cuántas noches, salida = llegada + noches. Si no las dio, déjalas vacías.
+- llegada y salida: fechas AAAA-MM-DD si las dio. Un rango como "del 12 al 15 de enero", "Jan 12 to 15" o "12-15 Feb" es llegada el primer día y salida el segundo. Hoy es ${hoy} (${fechaTxt(hoy)}). Si dice "mañana" o un día sin año, usa la fecha futura más cercana. Si solo dice cuántas noches, salida = llegada + noches. Si no las dio, déjalas vacías.
 - huespedes: número de personas si lo dijo; si no, 0.
 - apto: "4", "4B", "5", "5B", "6" o "802" si pide uno en particular; si no, vacío.
 

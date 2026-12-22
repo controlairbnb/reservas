@@ -28,7 +28,7 @@ for (const t of turnos) {
   let modo = usarIA(e, ses, Date.now()); if (idioma === 'en' && modo === 'si_falla') modo = 'primero';
   let r;
   const t0 = Date.now();
-  if (modo === 'primero') { const ia = await gem(...Object.values(promptIA({ texto: e.texto, sesion: ses, idioma })), ESQUEMA_IA).catch(() => null); r = atender({ entrada: ia ? { ...e, ia } : e, sesion: ses, disp }); }
+  if (modo === 'primero') { const ia = await gem(...Object.values(promptIA({ texto: e.texto, sesion: ses, idioma })), ESQUEMA_IA).catch(() => null); console.log('   IA:', JSON.stringify(ia)); r = atender({ entrada: ia ? { ...e, ia } : e, sesion: ses, disp }); }
   else { r = atender({ entrada: e, sesion: ses, disp }); if (modo === 'si_falla' && r.dudoso) { const ia = await gem(...Object.values(promptIA({ texto: e.texto, sesion: ses, idioma })), ESQUEMA_IA); r = atender({ entrada: { ...e, ia }, sesion: ses, disp }); } }
   r.respuestas.forEach(m => { if (m.texto) m.texto = conEquivalente(m.texto, monedaCliente(tel, idioma)); });
   if (idioma === 'en') await traducir(r.respuestas);

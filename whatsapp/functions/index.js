@@ -129,6 +129,7 @@ Rules:
 - Amounts like "$161.000 COP (≈ US$46)" are Colombian pesos: write "COP 161,000 (≈ US$46)". Never change the numbers.
 - When a message gives opening hours, say they are Colombia time.
 - Each translation must not exceed its "max" characters. Button and menu titles must stay short.
+- The keyword *asesor* (what the guest types to reach a person) must become *agent*.
 - If an item is already in English, return it unchanged.`;
 export async function traducir(respuestas) {
   const items = [];
@@ -143,9 +144,23 @@ export async function traducir(respuestas) {
     });
   }
   if (!items.length) return respuestas;
-  const res = await gemini(cuerpoIA({ sistema: SISTEMA_TRAD, mensaje: JSON.stringify(items.map(({ s, max }) => ({ s, max }))) }, MODELO_IA, ESQUEMA_TRAD), 'Traducción');
-  if (!res || !Array.isArray(res.t) || res.t.length !== items.length) return respuestas;   // si falla, sale en español
-  items.forEach((it, i) => { const x = String(res.t[i] || '').trim(); if (x) it.set(x.slice(0, it.max)); });
+  // Los textos fijos del bot se repiten mucho: se guardan ya traducidos para responder más rápido
+  const clave = it => crypto.createHash('sha1').update(it.max + '|' + it.s).digest('hex');
+  const refs = items.map(it => db.collection('cs_traducciones').doc(clave(it)));
+  let guardadas = [];
+  try { guardadas = await db.getAll(...refs); } catch (e) { logger.warn('Caché de traducciones no disponible', String(e)); }
+  const faltan = [];
+  items.forEach((it, i) => { const g = guardadas[i]; if (g && g.exists && g.get('en')) it.set(String(g.get('en')).slice(0, it.max)); else faltan.push(i); });
+  if (!faltan.length) return respuestas;
+  const res = await gemini(cuerpoIA({ sistema: SISTEMA_TRAD, mensaje: JSON.stringify(faltan.map(i => ({ s: items[i].s, max: items[i].max }))) }, MODELO_IA, ESQUEMA_TRAD), 'Traducción');
+  if (!res || !Array.isArray(res.t) || res.t.length !== faltan.length) return respuestas;   // si falla, sale en español
+  const lote = db.batch();
+  faltan.forEach((i, k) => {
+    const x = String(res.t[k] || '').trim(); if (!x) return;
+    items[i].set(x.slice(0, items[i].max));
+    if (items[i].s.length < 1500) lote.set(refs[i], { es: items[i].s, en: x.slice(0, items[i].max), creado: Date.now() });
+  });
+  lote.commit().catch(e => logger.warn('No se guardó la caché de traducciones', String(e)));
   return respuestas;
 }
 
