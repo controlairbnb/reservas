@@ -130,12 +130,13 @@ export function leerHuespedes(texto) {
   const PAL = '(\\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)';
   const val = x => /^\d+$/.test(x) ? Number(x) : NUM[x];
   let m = t.match(new RegExp(PAL + '\\s*(?:personas?|huespedes?|adultos?|pax|nos quedamos)'))
-    || t.match(new RegExp('somos\\s+' + PAL)) || t.match(new RegExp('para\\s+' + PAL + '\\s*(?:$|personas?|huespedes?|adultos?)'));
+    || t.match(new RegExp('somos\\s+' + PAL)) || t.match(new RegExp('para\\s+' + PAL + '\\s*(?:$|personas?|huespedes?|adultos?)'))
+    || t.match(/(\d{1,2})\s*(?:people|persons?|guests?|adults?|of us)\b/) || t.match(/\bwe(?: are| re|'re)\s+(\d{1,2})\b/) || t.match(/\bfor\s+(\d{1,2})\s*(?:$|people|persons?|guests?|adults?)/);
   if (m && val(m[1]) >= 1 && val(m[1]) <= 20) return val(m[1]);
   m = t.match(/^(\d{1,2})$/) || t.match(new RegExp('^' + PAL + '$'));
   if (m && val(m[1]) >= 1 && val(m[1]) <= 20) return val(m[1]);
   if (/sol[oa]\b|una persona|yo nada mas/.test(t)) return 1;
-  if (/pareja/.test(t)) return 2;
+  if (/pareja|\bcouple\b|\btwo of us\b|my (wife|husband|partner|girlfriend|boyfriend) and i/.test(t)) return 2;
   return 0;
 }
 

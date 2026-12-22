@@ -92,12 +92,12 @@ async function tokenGoogle() {
   TOKEN = { v: j.access_token, hasta: Date.now() + (j.expires_in || 0) * 1000 };
   return TOKEN.v;
 }
-export function cuerpoIA({ sistema, mensaje }, modelo = MODELO_IA, esquema = ESQUEMA_IA) {
+export function cuerpoIA({ sistema, mensaje }, modelo = MODELO_IA, esquema = ESQUEMA_IA, nivel = 'low', maxTokens = 2048) {
   return {
     systemInstruction: { parts: [{ text: sistema }] },
     contents: [{ role: 'user', parts: [{ text: mensaje }] }],
-    generationConfig: { temperature: 0.4, maxOutputTokens: 2048, responseMimeType: 'application/json', responseSchema: esquema,
-      ...(/2\.5/.test(modelo) ? { thinkingConfig: { thinkingBudget: 0 } } : /gemini-3/.test(modelo) ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) },
+    generationConfig: { temperature: 0.4, maxOutputTokens: maxTokens, responseMimeType: 'application/json', responseSchema: esquema,
+      ...(/2\.5/.test(modelo) ? { thinkingConfig: { thinkingBudget: 0 } } : /gemini-3/.test(modelo) ? { thinkingConfig: { thinkingLevel: nivel } } : {}) },
   };
 }
 async function gemini(cuerpo, etiqueta) {
@@ -152,7 +152,7 @@ export async function traducir(respuestas) {
   const faltan = [];
   items.forEach((it, i) => { const g = guardadas[i]; if (g && g.exists && g.get('en')) it.set(String(g.get('en')).slice(0, it.max)); else faltan.push(i); });
   if (!faltan.length) return respuestas;
-  const res = await gemini(cuerpoIA({ sistema: SISTEMA_TRAD, mensaje: JSON.stringify(faltan.map(i => ({ s: items[i].s, max: items[i].max }))) }, MODELO_IA, ESQUEMA_TRAD), 'Traducción');
+  const res = await gemini(cuerpoIA({ sistema: SISTEMA_TRAD, mensaje: JSON.stringify(faltan.map(i => ({ s: items[i].s, max: items[i].max }))) }, MODELO_IA, ESQUEMA_TRAD, 'minimal', 8192), 'Traducción');
   if (!res || !Array.isArray(res.t) || res.t.length !== faltan.length) return respuestas;   // si falla, sale en español
   const lote = db.batch();
   faltan.forEach((i, k) => {

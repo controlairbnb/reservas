@@ -4,18 +4,20 @@ import { atender, usarIA, promptIA, ESQUEMA_IA, detectarIdioma, monedaCliente, c
 const MODELO = process.env.CS_MODELO || 'gemini-3-flash-preview', T = process.env.T, PROY = 'nexora-pos-4bc3b';
 const SISTEMA_TRAD = (await import('./index.js').catch(() => null))?.SISTEMA_TRAD;
 const ESQ_TRAD = { type: 'OBJECT', properties: { t: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['t'] };
-async function gem(sistema, mensaje, esquema) {
+async function gem(sistema, mensaje, esquema, nivel = 'low', maxTok = 2048) {
   const r = await fetch(`https://aiplatform.googleapis.com/v1/projects/${PROY}/locations/global/publishers/google/models/${MODELO}:generateContent`, {
     method: 'POST', headers: { Authorization: 'Bearer ' + T, 'Content-Type': 'application/json' },
     body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: [{ role: 'user', parts: [{ text: mensaje }] }],
-      generationConfig: { temperature: 0.4, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: esquema, thinkingConfig: { thinkingLevel: 'low' } } }) });
-  const j = await r.json(); return JSON.parse((j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join(''));
+      generationConfig: { temperature: 0.4, maxOutputTokens: maxTok, responseMimeType: 'application/json', responseSchema: esquema, thinkingConfig: { thinkingLevel: nivel } } }) });
+  const j = await r.json(); if (!r.ok || !j.candidates) { console.log('   Gemini:', r.status, JSON.stringify(j).slice(0, 300)); throw new Error('gemini'); }
+  if (j.candidates[0].finishReason !== 'STOP') console.log('   finishReason:', j.candidates[0].finishReason, JSON.stringify(j.usageMetadata));
+  return JSON.parse((j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join(''));
 }
 async function traducir(resp) {
   const items = []; const add = (v, max, set) => { if (v && String(v).trim()) items.push({ s: String(v), max, set }); };
   for (const m of resp) { add(m.texto, 4096, x => m.texto = x); (m.botones || []).forEach(b => add(b.titulo, 20, x => b.titulo = x)); if (m.boton) add(m.boton, 20, x => m.boton = x);
     (m.secciones || []).forEach(sc => { add(sc.titulo, 24, x => sc.titulo = x); sc.filas.forEach(f => { add(f.titulo, 24, x => f.titulo = x); add(f.desc, 72, x => f.desc = x); }); }); }
-  const res = await gem(SISTEMA_TRAD, JSON.stringify(items.map(({ s, max }) => ({ s, max }))), ESQ_TRAD);
+  const t0 = Date.now(); const res = await gem(SISTEMA_TRAD, JSON.stringify(items.map(({ s, max }) => ({ s, max }))), ESQ_TRAD, 'minimal', 8192); console.log('   traducción:', Date.now() - t0, 'ms,', items.length, 'textos');
   items.forEach((it, i) => it.set(String(res.t[i]).slice(0, it.max)));
 }
 const disp = await fetch('https://countrysuitesbaq.com/disponibilidad.json').then(r => r.json()).then(j => j.apartamentos).catch(() => null);
